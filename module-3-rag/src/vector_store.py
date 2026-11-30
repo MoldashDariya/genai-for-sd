@@ -21,7 +21,11 @@ class SearchHit:
 
 class VectorStore:
     def __init__(self, collection_name: str = settings.collection_name):
-        self.client = chromadb.HttpClient(host=settings.chroma_host, port=settings.chroma_port)
+        self.client = chromadb.HttpClient(
+            host=settings.chroma_host,
+            port=settings.chroma_port,
+            settings=chromadb.config.Settings(anonymized_telemetry=False),
+        )
         self.collection_name = collection_name
 
     def ping(self) -> int:
