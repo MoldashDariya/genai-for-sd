@@ -48,6 +48,9 @@ except Exception as exc:  # DB down or key missing
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+    # shareable links: http://localhost:8501/?q=your+question asks the question on open
+    if st.query_params.get("q"):
+        st.session_state.pending = st.query_params["q"]
 
 examples_box = st.empty()
 if not st.session_state.messages:
@@ -83,7 +86,7 @@ if question:
                 st.error(f"Error: {exc}")
                 st.stop()
         st.markdown(result.answer)
-        with st.expander(f"📚 Sources ({len(result.hits)})"):
+        with st.expander(f"📚 Sources ({len(result.hits)})", expanded=bool(st.query_params.get("q"))):
             if not result.hits:
                 st.write("No relevant documents found.")
             for n, hit in enumerate(result.hits, 1):

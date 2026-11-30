@@ -1,6 +1,6 @@
 # Module 3: Steppe Guide — a RAG travel assistant for Kazakhstan
 
-> 🎥 **Demo video:** _add link here_ (1–3 min: components + full system run)
+> 🎥 **Demo video:** [https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing](https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing) (~2.5 min: components + full system run)
 
 ## 1. Main idea
 
