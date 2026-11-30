@@ -84,7 +84,7 @@ The texts were compiled with the help of an LLM from publicly known facts and re
 | Language | Python 3.9+ |
 | Vector DB | **ChromaDB** server, run locally (`chroma run`, or Docker image `chromadb/chroma`), HNSW + cosine |
 | Embeddings | Google `gemini-embedding-001` (3072 dims, multilingual) via OpenAI-compatible API; alternatives: DIAL `text-embedding-3-small-1` (1536 dims), or offline `all-MiniLM-L6-v2` (384 dims) |
-| LLM | Google `gemini-3.8-flash` via OpenAI-compatible API, temperature 0.2; the EPAM DIAL client (`gpt-4o-mini`) is also implemented and enabled with `LLM_PROVIDER=dial` |
+| LLM | Google `gemini-3.8-flash` via OpenAI-compatible API, temperature 0.2; the EPAM DIAL client (`gemini-2.0-flash-lite` deployment, EPAM VPN required) is also implemented and enabled with `LLM_PROVIDER=dial` |
 | UI | Streamlit web chat + CLI |
 | Libraries | `chromadb`, `openai`, `streamlit`, `python-dotenv` |
 

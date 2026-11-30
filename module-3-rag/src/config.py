@@ -22,12 +22,12 @@ class Settings:
 
     dial_endpoint: str = _env("DIAL_ENDPOINT", "https://ai-proxy.lab.epam.com")
     dial_api_key: str = _env("DIAL_API_KEY")
-    dial_api_version: str = _env("DIAL_API_VERSION", "2024-02-01")
+    dial_api_version: str = _env("DIAL_API_VERSION", "2025-03-01-preview")
 
     openai_api_key: str = _env("OPENAI_API_KEY")
     openai_base_url: str = _env("OPENAI_BASE_URL")  # empty -> api.openai.com
 
-    chat_model: str = _env("CHAT_MODEL", "gpt-4o-mini-2024-07-18")
+    chat_model: str = _env("CHAT_MODEL", "gemini-2.0-flash-lite")
     embedding_model: str = _env("EMBEDDING_MODEL", "text-embedding-3-small-1")
     embedding_dimensions: int = int(_env("EMBEDDING_DIMENSIONS", "1536"))
 
