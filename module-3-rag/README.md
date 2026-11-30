@@ -1,6 +1,15 @@
 # Module 3: Steppe Guide — a RAG travel assistant for Kazakhstan
 
-> 🎥 **Demo video:** [https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing](https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing) (~2.5 min: components + full system run)
+## 🎥 Demo video
+
+### ▶️ [**WATCH THE DEMO VIDEO (Google Drive, ~2.5 min)**](https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing)
+
+> **Video link:** https://drive.google.com/file/d/1a7qNteugtNP2qFXAlBFM_O81nw5UwynR/view?usp=sharing
+>
+> The video shows every component — project description, dataset, vector database (ChromaDB),
+> embeddings client and data ingestion, LLM client, RAG pipeline — and a full demo in the web UI.
+
+---
 
 ## 1. Main idea
 
