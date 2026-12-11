@@ -1,0 +1,958 @@
+{
+ "en-01|baseline": {
+  "id": "en-01",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, swimming is not allowed in Big Almaty Lake. The lake serves as a protected source of drinking water for the city of Almaty [1].",
+  "sources": [
+   "big-almaty-lake",
+   "kaindy-lake",
+   "almaty-city",
+   "medeu"
+  ],
+  "context_chars": 2600,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "en-01|llm_rerank": {
+  "id": "en-01",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, you cannot swim in Big Almaty Lake. \n\nThe lake is a protected source of drinking water for the city of Almaty, so swimming is strictly prohibited [1].",
+  "sources": [
+   "big-almaty-lake"
+  ],
+  "context_chars": 672,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "en-05|baseline": {
+  "id": "en-05",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, you do not need a visa for short visits:\n\n* **Visa-Free Entry:** Citizens of the UK can enter Kazakhstan without a visa for stays of up to 30 days [1].\n* **Important Note:** Because regulations may change, it is always advised to check the official website of the Ministry of Foreign Affairs before your trip [1].",
+  "sources": [
+   "visa-entry",
+   "money-connectivity",
+   "transport-intercity",
+   "seasons-climate"
+  ],
+  "context_chars": 2743,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "en-05|llm_rerank": {
+  "id": "en-05",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, you do not need a visa for short trips. \n\nAccording to the rules:\n* Citizens of the UK can enter Kazakhstan visa-free for stays of up to 30 days [1].\n* Because regulations can change, it is recommended to check the official website of the Ministry of Foreign Affairs before your trip [1].",
+  "sources": [
+   "visa-entry"
+  ],
+  "context_chars": 693,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "en-10|baseline": {
+  "id": "en-10",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, you cannot visit the Baikonur Cosmodrome on your own [1]. \n\nHere are the details regarding visits to Baikonur:\n\n* **Special Access Regime:** The town of Baikonur and the cosmodrome are leased by Russia and have a special access regime, making independent visits impossible [1].\n* **Permits Required:** Baikonur is designated as a special area that requires an additional entry permit [2].\n* **Organized Tours:** To visit, you must book an organized tour well in advance (usually 1–2 months ahead) so that the necessary entry permit can be obtained for you [1].",
+  "sources": [
+   "baikonur",
+   "visa-entry",
+   "mangystau",
+   "turkistan"
+  ],
+  "context_chars": 2408,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "en-10|llm_rerank": {
+  "id": "en-10",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "en",
+  "answer": "No, you cannot visit the Baikonur Cosmodrome on your own [1]. \n\nHere are the important details regarding visits:\n\n* **Special Access Regime:** The town of Baikonur and the cosmodrome are leased by Russia and have a special access regime, making independent visits impossible [1].\n* **Organized Tours Required:** To visit, you must book an organized tour well in advance (typically 1–2 months beforehand) to secure the required entry permit [1].\n* **Special Permits:** Baikonur is considered a special area that requires additional permits beyond standard entry rules for Kazakhstan [2].",
+  "sources": [
+   "baikonur",
+   "visa-entry"
+  ],
+  "context_chars": 1325,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-01|baseline": {
+  "id": "pp-01",
+  "strategy": "baseline",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can see trees standing in the middle of a lake at **Kaindy Lake**, famous for its \"sunken forest\" [1].\n\nHere are a few details about this unique location:\n* **The \"Sunken Forest\":** The lake was formed after an earthquake in 1911 caused a landslide that blocked a gorge. Flooded spruce trees still stand submerged in the cold, turquoise water, with their dry trunks rising above the surface [1].\n* **Location:** It is an alpine lake situated at an altitude of about 2,000 meters near Saty village in the Almaty region [1].\n* **Getting there:** The final part of the road from Saty is rough and typically requires a local 4x4 taxi, followed by a short walk [1].\n* **Travel tip:** It is usually visited in combination with Kolsai Lakes and Charyn Canyon, with summer and autumn being the best seasons to visit [1].",
+  "sources": [
+   "kaindy-lake",
+   "burabay",
+   "big-almaty-lake"
+  ],
+  "context_chars": 2007,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-01|llm_rerank": {
+  "id": "pp-01",
+  "strategy": "llm_rerank",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can see this at **Kaindy Lake** in the Almaty region [1]. \n\nHere are a few key details about it:\n* **The \"Sunken Forest\":** The lake was formed after an earthquake in 1911 caused a landslide that blocked a gorge. Flooded spruce trees still stand preserved in the cold, turquoise water, with their dry trunks rising above the surface [1].\n* **Location:** It is a mountain lake at about 2,000 meters altitude near Saty village [1].\n* **Getting there:** The final stretch of the road from Saty is rough, typically traveled by local 4x4 taxi followed by a short walk [1].\n* **Trip planning:** It is commonly visited together with the Kolsai Lakes and Charyn Canyon [1].",
+  "sources": [
+   "kaindy-lake"
+  ],
+  "context_chars": 623,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-06|baseline": {
+  "id": "pp-06",
+  "strategy": "baseline",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can enjoy an indoor beach during the freezing winter at the **Khan Shatyr entertainment centre** in Astana [1]. \n\nHere are the details from our guide:\n* **The Beach Resort:** Located on the upper level of the building, it features real sand and a wave pool [1].\n* **Indoor Climate:** The building's special transparent ETFE roof lets sunlight in while maintaining a comfortable temperature inside, making it a popular getaway from harsh winter weather [1].\n* **Location:** It is situated at the western end of Nurzhol boulevard, opposite the Baiterek tower [1].",
+  "sources": [
+   "khan-shatyr"
+  ],
+  "context_chars": 637,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-06|llm_rerank": {
+  "id": "pp-06",
+  "strategy": "llm_rerank",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can enjoy an indoor beach during the freezing winter at the **Khan Shatyr entertainment centre** in Astana [1]. \n\nHere are the details from our guide:\n* **The Beach Resort:** On the upper level, there is an indoor beach resort featuring sand and a wave pool [1].\n* **Winter Escape:** The building features a special transparent ETFE roof that allows sunlight in while maintaining a comfortable, warm temperature inside, making it a popular getaway from harsh winters [1].\n* **Location:** It is situated at the western end of Nurzhol Boulevard, opposite the Baiterek tower [1].",
+  "sources": [
+   "khan-shatyr"
+  ],
+  "context_chars": 637,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-10|baseline": {
+  "id": "pp-10",
+  "strategy": "baseline",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can see wild tulips and potentially a snow leopard at the **Aksu-Zhabagly Nature Reserve** [1]:\n\n* **Location:** It is located in the Western Tian Shan in the Turkistan region, about 100 km from Shymkent [1].\n* **Wild Tulips:** The reserve is famous for Greig's and Kaufmann's wild tulips, which bloom in April and May [1]. (In general, wild tulips also bloom across Kazakhstan's steppes and foothills during April–May [2]).\n* **Snow Leopards:** The reserve is home to wildlife including snow leopards, although they are rarely seen [1]. Other wildlife includes ibex, argali, bears, and many bird species [1].\n\n**Visiting Tips [1]:**\n* Trips are typically organized on horseback or on foot with a ranger through the reserve office or guesthouses in Zhabagly village.\n* A permit is required to visit.",
+  "sources": [
+   "aksu-zhabagly",
+   "seasons-climate",
+   "altyn-emel",
+   "mangystau"
+  ],
+  "context_chars": 2825,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "pp-10|llm_rerank": {
+  "id": "pp-10",
+  "strategy": "llm_rerank",
+  "type": "paraphrase",
+  "lang": "en",
+  "answer": "You can see wild tulips and potentially a snow leopard at the **Aksu-Zhabagly Nature Reserve** [1]:\n\n* **Wild Tulips:** The reserve is famous for its wild Greig's and Kaufmann's tulips, which bloom in April–May [1]. (More broadly across Kazakhstan, steppes and foothills also bloom with wild tulips during this April–May window [2]).\n* **Snow Leopards:** The reserve is home to snow leopards, although they are rarely seen [1]. \n\n**Practical Details for Visiting:**\n* **Location:** Located in the Western Tian Shan in the Turkistan region, about 100 km from Shymkent [1].\n* **Activities & Requirements:** Visits are organized on foot or on horseback accompanied by a ranger, arranged via the reserve office or guesthouses in Zhabagly village [1]. A permit is required [1].",
+  "sources": [
+   "aksu-zhabagly",
+   "seasons-climate"
+  ],
+  "context_chars": 1333,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-01|baseline": {
+  "id": "mu-01",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here is a suggested 2-day itinerary based on the knowledge base, combining Charyn Canyon, Kolsai Lakes, and Kaindy Lake [1, 2, 4]:\n\n### **Day 1: Almaty to Charyn Canyon & Kolsai Lakes**\n* **Morning: Departure & Charyn Canyon**\n  * Depart from Almaty for Charyn Canyon, located about 200 km east (roughly a 3-hour drive) [1, 3].\n  * Explore the **Valley of Castles**, taking the 2–3 km walk through red sandstone formations down to the Charyn River, where you can find cafes and an eco-park [1]. \n  * *Tip:* Bring water, a hat, and sunscreen, as summers can get hotter than 35°C with no shade [1].\n* **Afternoon: Travel to Saty Village & Kolsai Lakes**\n  * Head toward Saty village and the Kolsai Lakes in the Northern Tian Shan mountains (about 300 km from Almaty, or 5–6 hours total drive) [2].\n  * Visit the first (lower) Kolsai Lake, situated at about 1,800 m, which is directly accessible by car [2].\n* **Evening: Overnight in Saty**\n  * Stay overnight in a Saty village homestay or guesthouse [2].\n\n---\n\n### **Day 2: Kaindy Lake & Return to Almaty**\n* **Morning: Kaindy Lake (\"Sunken Forest\")**\n  * Travel from Saty to **Kaindy Lake** (located at about 2,000 m) [4]. \n  * Take a local 4x4 taxi to cover the rough final stretch of road, followed by a short walk to see the turquoise water and the dried spruce trunks rising from the lake [4].\n* **Afternoon: Kolsai Trails & Return**\n  * If time permits, explore more of the Kolsai Lakes area—there is an 8–9 km hiking trail leading from the first to the second lake (approx. 2,250 m), and horse rides can be arranged locally [2].\n  * Make the return drive back to Almaty [2, 3].\n\n---\n\n### **Practical Tips**\n* **Best Season:** Summer to autumn is ideal for visiting the lakes (June to September) [2, 4], while spring and autumn are the best seasons for Charyn Canyon [1].\n* **Budget:** All three nature destinations are considered low-budget trips [1, 2, 4].",
+  "sources": [
+   "charyn-canyon",
+   "kolsai-lakes",
+   "almaty-city",
+   "kaindy-lake"
+  ],
+  "context_chars": 2628,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-01|llm_rerank": {
+  "id": "mu-01",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here is a suggested 2-day itinerary based on the available information:\n\n### **Day 1: Almaty to Charyn Canyon & Saty Village**\n* **Morning: Drive to Charyn Canyon** \n  * Depart from Almaty to Charyn Canyon, located about 200 km east (roughly a 3-hour drive) [1].\n* **Midday: Explore Charyn Canyon** \n  * Hike the Valley of Castles, a 2–3 km walk among red sandstone formations leading down to the Charyn River [1].\n  * Take a break at the eco-park by the river, which features cafes and yurts [1]. \n* **Afternoon: Travel to Saty Village**\n  * Head toward Saty village (about 300 km from Almaty; total driving time from Almaty is 5–6 hours) [2]. \n* **Overnight:** \n  * Stay overnight in Saty village at a local guesthouse or homestay [2] (alternatively, yurts are available at the Charyn River eco-park [1]).\n\n---\n\n### **Day 2: Kaindy Lake & Kolsai Lakes to Almaty**\n* **Morning: Kaindy Lake (Sunken Forest)**\n  * Travel from Saty up to Kaindy Lake (around 2,000 m altitude) [3].\n  * Take a local 4x4 taxi along the rough section of the road, followed by a short walk to see the turquoise water and flooded spruce trunks rising from the lake [3].\n* **Afternoon: Kolsai Lakes**\n  * Visit the first (lower) Kolsai Lake at 1,800 m, which is accessible by car [2]. \n  * If time permits, you can arrange a local horse ride or hike the 8–9 km trail to the second lake (around 2,250 m) [2].\n* **Late Afternoon / Evening: Return to Almaty**\n  * Drive back to Almaty [2].\n\n---\n\n### **Practical Tips**\n* **Best Season:** Summer and autumn are great for Kolsai and Kaindy, while spring and autumn are ideal for Charyn Canyon [1, 2, 4]. \n* **Summer Weather:** In the summer, Charyn Canyon can become very hot (above 35–40°C) with no shade, so carry plenty of water, a hat, and sunscreen [1, 4].\n* **Mountain Packing:** Mountain weather is unpredictable, so remember to pack warm layers and rain gear [4].",
+  "sources": [
+   "charyn-canyon",
+   "kolsai-lakes",
+   "kaindy-lake",
+   "seasons-climate"
+  ],
+  "context_chars": 2625,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-03|baseline": {
+  "id": "mu-03",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Hello! Here are the key landmarks you can visit on your one-day trip to Astana, based on our travel knowledge base:\n\n### Left Bank Landmarks\nThe left bank holds many of the city's modern landmarks, connected along the Nurzhol boulevard [2]:\n\n* **Baiterek Tower**: A 97-metre-tall monument and observation tower located in the centre of the city on Nurzhol boulevard [3]. Its design represents the tree of life and the magic bird Samruk with a golden egg at the top [3]. Inside the observation deck, you will find a gilded imprint of the first president's hand and panoramic views of the left bank, Khan Shatyr, and the Presidential Palace [3]. *(Duration: 1–2 hours; entrance fee applies)* [3].\n* **Khan Shatyr Entertainment Centre**: Situated at the western end of Nurzhol boulevard, opposite Baiterek [4]. This 150-metre-tall transparent tent-shaped building houses a shopping and entertainment centre, restaurants, a cinema, and an indoor beach resort with real sand and a wave pool [4]. *(Duration: 2–3 hours)* [4].\n* **Other Left Bank sights**: While strolling along Nurzhol boulevard, you can also see the **Presidential Palace** and the **Nur-Astana Mosque** [2].\n\n---\n\n### The Pyramid (Right Bank)\n* **Palace of Peace and Reconciliation**: Located on the right bank of the Ishim River, next to Independence Square and the Kazakh Eli monument [1]. It is a 62-metre glass and steel pyramid designed by Foster and Partners [1]. Inside, it features an opera hall, exhibition spaces, and a top conference chamber crowned with a stained-glass apex decorated with doves [1]. Guided tours are available for a fee [1]. *(Duration: 1–2 hours)* [1].\n\n---\n\n**Getting Around:**  \nYou can travel between these sights using city buses, the LRT light rail, or ride-hailing apps [2].",
+  "sources": [
+   "palace-peace",
+   "astana-city",
+   "baiterek",
+   "khan-shatyr"
+  ],
+  "context_chars": 2521,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-03|llm_rerank": {
+  "id": "mu-03",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here are the key left bank landmarks and the Pyramid you should see during your day in Astana:\n\n### Left Bank Landmarks (along Nurzhol Boulevard)\n* **Baiterek Tower**: A 97-metre observation tower in the centre of Astana that symbolizes the tree of life and the mythical bird Samruk [2]. Inside the golden sphere at the top, you will find an observation deck with panoramic views of the left bank, Khan Shatyr, and the Presidential Palace, as well as a gilded handprint of the first president [2]. *(Duration: 1–2 hours; entrance fee required, expect queues in the evening [2]).*\n* **Khan Shatyr Entertainment Centre**: Located at the western end of Nurzhol Boulevard opposite Baiterek, this is a 150-metre-tall transparent tent-shaped structure designed by Norman Foster [3]. It features shopping, restaurants, a cinema, and an indoor beach resort with sand and a wave pool on the upper level [3]. *(Duration: 2–3 hours [3]).*\n* **Other Left Bank Sights**: Along or near the Nurzhol Boulevard axis, you can also view the **Presidential Palace** and the **Nur-Astana Mosque** [2, 4].\n\n### The Pyramid (Right Bank)\n* **Palace of Peace and Reconciliation (Pyramid)**: Located on the right bank of the Ishim River next to the Kazakh Eli monument and Independence Square [1]. This 62-metre glass and steel pyramid was designed by Foster and Partners to host the Congress of Leaders of World and Traditional Religions [1]. Inside, it features an opera hall, exhibition spaces, and an apex conference chamber adorned with stained-glass doves [1]. *(Duration: 1–2 hours; guided tours available for a fee [1]).*\n\n**Getting Around:** You can travel between these sights using buses, the LRT light rail, or ride-hailing apps [4].",
+  "sources": [
+   "palace-peace",
+   "baiterek",
+   "khan-shatyr",
+   "astana-city"
+  ],
+  "context_chars": 2521,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-05|baseline": {
+  "id": "mu-05",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Based on the provided information, the following places require a special permit to visit:\n\n* **Baikonur (Town and Cosmodrome):** Independent visits are not allowed due to a special access regime. Tourists must book an organized tour 1–2 months in advance to obtain an entry permit [1], [2].\n* **Some border zones:** Require additional permits for entry [1].\n* **Altyn-Emel National Park:** Visitors must obtain a permit from the park office located in Basshi village [3].",
+  "sources": [
+   "visa-entry",
+   "baikonur",
+   "altyn-emel"
+  ],
+  "context_chars": 2036,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 0.5,
+  "judge_version": 3
+ },
+ "mu-05|llm_rerank": {
+  "id": "mu-05",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Based on the provided information, the following places require a permit to visit:\n\n* **Baikonur (Town and Cosmodrome):** Because of its special access regime, independent travel is not possible. Visitors must book an organized tour well in advance (typically 1–2 months) to secure an entry permit [1], [2].\n* **Certain Border Zones:** Some border zones in Kazakhstan require additional permits for entry [1].\n* **Altyn-Emel National Park:** Visitors are required to obtain a permit from the park office located in Basshi village [3].\n* **Aksu-Zhabagly Nature Reserve:** A permit is required to enter the reserve, with visits typically organized through the reserve office or local guesthouses in Zhabagly village [4].",
+  "sources": [
+   "visa-entry",
+   "baikonur",
+   "altyn-emel",
+   "aksu-zhabagly"
+  ],
+  "context_chars": 2697,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-06|baseline": {
+  "id": "mu-06",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Hello! As your Steppe Guide, here are the traditional Kazakh dishes you should try and where you can find horse-meat sausage and kurt:\n\n### National Dishes to Try\n* **Beshbarmak**: The quintessential national dish of Kazakhstan. It features boiled meat (horse meat, lamb, or beef) served over wide, flat sheets of dough, topped with an onion sauce cooked in broth (*tuzdyk*), and accompanied by a bowl of rich broth (*sorpa*) on the side [1]. You can try it at restaurants such as \"Navat\" or \"Gakku\" in Almaty and Astana [1].\n* **Meat dishes and specialties**: \n  * *Kazy* and *shuzhuk* (traditional horse-meat sausages) [3].\n  * *Kuyrdak* (fried offal) [3].\n  * *Manty* (large steamed dumplings) [3].\n  * *Plov*, *samsa*, and *lagman* (noodles of Uyghur origin) [3].\n* **Accompaniments & snacks**: *Baursaks* (fried dough pieces served with tea) [3]. If you visit during the Nauryz spring celebration, you can also try *nauryz kozhe*, a ritual soup made of seven ingredients [4].\n* **Traditional drinks**: *Kumys* (fermented mare's milk), *shubat* (fermented camel's milk), *ayran*, and black tea with milk [3].\n\n---\n\n### Where to Buy Horse-Meat Sausage and Kurt\nYou can buy both horse-meat sausages (*kazy*, *shuzhuk*) and *kurt* (dried salty cheese balls) at the **Green Bazaar (Zelyony Bazaar)** in Almaty [2]:\n* **Location**: A few blocks from Panfilov Park [2].\n* **Tips**: Vendors usually offer samples so you can taste before buying, and bargaining is common [2]. \n* **Note**: The market is closed on Mondays [2].",
+  "sources": [
+   "beshbarmak",
+   "green-bazaar",
+   "kazakh-cuisine",
+   "nauryz"
+  ],
+  "context_chars": 2596,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-06|llm_rerank": {
+  "id": "mu-06",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here are the national dishes you should try and where you can find traditional snacks:\n\n### National Dishes to Try\n* **Beshbarmak:** Kazakhstan's national dish consisting of boiled meat (horse meat, lamb, or beef) served over wide sheets of boiled dough, topped with an onion-infused broth (*tuzdyk*), and accompanied by a rich broth (*sorpa*) served in bowls [1]. You can try it at restaurants like \"Navat\" or \"Gakku\" in Almaty and Astana [1].\n* **Meat & Savory Specialties:** \n  * *Kazy* and *shuzhuk* (horse-meat sausages) [3]\n  * *Kuyrdak* (fried offal) [3]\n  * *Plov*, *manty* (large steamed dumplings), *lagman* (noodles of Uyghur origin), and *samsa* [3]\n* **Breads & Drinks:** \n  * *Baursaks* (fried dough pieces served with tea) [3]\n  * *Kumys* (fermented mare's milk), *shubat* (fermented camel's milk), *ayran*, and black tea with milk [3]\n\n---\n\n### Where to Buy Horse-Meat Sausage and Kurt\nYou can buy horse-meat sausages (*kazy*, *shuzhuk*) and *kurt* (dried salty cheese balls) at the **Green Bazaar (Zelyony Bazaar)** in Almaty [2]:\n* It is Almaty's most famous covered market, located a few blocks from Panfilov Park [2].\n* Vendors typically let you sample before purchasing, and bargaining is common [2].\n* **Note:** The Green Bazaar is closed on Mondays [2].",
+  "sources": [
+   "beshbarmak",
+   "green-bazaar",
+   "kazakh-cuisine"
+  ],
+  "context_chars": 1927,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-10|baseline": {
+  "id": "mu-10",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Hello! As your Steppe Guide, here is how you can travel between Almaty and Astana, along with what you can see in the capital:\n\n### How to Get from Almaty to Astana\nThe distance between the two cities is around 1,200 km [2]. You have two main travel options:\n* **By Air:** Domestic flights with airlines such as Air Astana, FlyArystan, and SCAT are the fastest option [2].\n* **By Train:** Trains are a cheaper alternative. Fast Talgo trains connect Almaty and Astana in about 12–14 hours, and there are also overnight sleeper trains available [2]. Tickets can be purchased on the KTZ website or app [2].\n\n### What to See in Astana\nAstana is known for its futuristic architecture, much of it designed by world-renowned architects [1]. Most of the main landmarks are situated on the left bank along the Nurzhol boulevard [1]:\n* **Baiterek** [1]\n* **Khan Shatyr** [1]\n* **The Presidential Palace** [1]\n* **Nur-Astana Mosque** [1]\n* **EXPO 2017 Exhibition site** [1]\n\n**A quick tip for winter:** Astana has one of the coldest capital winters in the world, with temperatures frequently dropping below -25°C [1] and sometimes below -30°C [4], so be sure to dress warmly when exploring the city! You can get around using buses, the LRT light rail, or ride-hailing apps [1].",
+  "sources": [
+   "astana-city",
+   "transport-intercity",
+   "almaty-city",
+   "seasons-climate"
+  ],
+  "context_chars": 2761,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 0.5,
+  "judge_version": 3
+ },
+ "mu-10|llm_rerank": {
+  "id": "mu-10",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here is how you can travel from Almaty to Astana and what you can explore during the winter season:\n\n### Getting from Almaty to Astana\nThe distance between the two cities is about 1,200 km [2]. You have two main travel options:\n* **By plane:** Domestic flights are the fastest option, with routes operated by Air Astana, FlyArystan, and SCAT [2].\n* **By train:** Trains are a more affordable alternative. Fast Talgo trains make the journey in about 12–14 hours, and overnight sleeper trains are also available. You can purchase tickets on the KTZ website or app [2].\n\n---\n\n### What to See in Astana in Winter\nAstana has a sharply continental climate, and winter temperatures often drop below -25 °C or even -30 °C [1, 4]. While exploring, you can check out:\n\n* **Khan Shatyr Entertainment Centre:** This 150-meter-tall transparent tent-shaped building is a popular destination to escape the harsh winter cold thanks to its climate-controlled roof [3]. Inside, you will find shopping, restaurants, a cinema, and an indoor beach resort featuring sand and a wave pool [3].\n* **Left Bank Landmarks:** Along the Nurzhol boulevard, you can view the city's futuristic architecture, including the Baiterek tower, the Presidential Palace, and the Nur-Astana mosque [1, 3]. \n\nTo get around the city, you can use local buses, the LRT light rail, or ride-hailing apps [1].",
+  "sources": [
+   "astana-city",
+   "transport-intercity",
+   "khan-shatyr",
+   "seasons-climate"
+  ],
+  "context_chars": 2723,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-14|baseline": {
+  "id": "mu-14",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "en",
+  "answer": "The perfect lake resort for a weekend trip from Astana is **Burabay (Borovoe) National Park**, often called the \"Kazakh Switzerland\" [1].\n\n### Why visit Burabay:\n* **Ideal weekend getaway:** It is located about 250 km north of Astana and is the most popular weekend destination from the capital (recommended duration: 2–3 days) [1].\n* **Scenery & activities:** Features pine forests, granite rocks, and clear lakes (Burabay, Shchuchye, and Bolshoe Chebachye) [1]. Famous sights include the Zhumbaktas ('Sphinx') rock, Okzhetpes rock, and the Blue Bay viewpoint [1].\n* **Amenities:** Plenty of sanatoriums, hotels, and campsites [1]. In summer, it is popular for hiking and swimming, while winter offers small ski slopes [1].\n\n### How to get there by train:\n* **Train route:** Trains run directly from Astana to either **Shchuchinsk** or **Burabay station** [1].\n* **Booking tickets:** You can buy train tickets through the KTZ website or mobile app (make sure to book early, as tickets sell out before holidays) [2].",
+  "sources": [
+   "burabay",
+   "transport-intercity",
+   "big-almaty-lake",
+   "kolsai-lakes"
+  ],
+  "context_chars": 2777,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "mu-14|llm_rerank": {
+  "id": "mu-14",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "en",
+  "answer": "Here is a great weekend getaway option from Astana and how to get there by train:\n\n### **Destination: Burabay (Borovoe) National Park**\n* **Overview:** Known as the \"Kazakh Switzerland,\" Burabay is a resort area located about 250 km north of Astana, making it the most popular weekend getaway (recommended duration: 2–3 days) [1].\n* **What to see and do:** It features clear lakes (such as Burabay, Shchuchye, and Bolshoe Chebachye), pine forests, and granite rocks [1]. Key sights include the Zhumbaktas (\"Sphinx\") rock in Lake Burabay, Okzhetpes rock, and the Blue Bay (Golubaya Bukhta) viewpoint [1]. In the summer, it is great for hiking and swimming, while winter offers small ski slopes [1]. There are plenty of hotels, sanatoriums, and campsites [1].\n\n### **How to Get There by Train**\n* **Train Route:** Trains run directly from Astana to either **Shchuchinsk** or **Burabay station** [1].\n* **Booking Tickets:** Train tickets can be purchased through the official KTZ website or app (keep in mind they can sell out ahead of holidays) [2].",
+  "sources": [
+   "burabay",
+   "transport-intercity"
+  ],
+  "context_chars": 1446,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-01|baseline": {
+  "id": "ru-01",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "ru",
+  "answer": "Нет, купаться в Большом Алматинском озере нельзя [1]. \n\nОзеро является охраняемым источником питьевой воды для города Алматы, поэтому плавание в нём строго запрещено [1].",
+  "sources": [
+   "big-almaty-lake",
+   "kaindy-lake",
+   "almaty-city",
+   "medeu"
+  ],
+  "context_chars": 2600,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-01|llm_rerank": {
+  "id": "ru-01",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "ru",
+  "answer": "Нет, купаться в Большом Алматинском озере запрещено [1]. \n\nОзеро является охраняемым источником питьевой воды для города Алматы, поэтому любые водные процедуры там не разрешены [1].",
+  "sources": [
+   "big-almaty-lake"
+  ],
+  "context_chars": 672,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-04|baseline": {
+  "id": "ru-04",
+  "strategy": "baseline",
+  "type": "paraphrase",
+  "lang": "ru",
+  "answer": "Озеро с затопленными елями — это **озеро Каинды** (знаменитый «затонувший лес») [1].\n\nВот основная информация о его расположении:\n* **Регион:** Алматинская область [1].\n* **Местоположение:** озеро находится на высоте около 2 000 метров недалеко от посёлка Саты [1].\n* **Как добраться:** последний отрезок дороги от посёлка Саты грунтовый и сложный; обычно его преодолевают на местных такси 4x4, после чего следует небольшая пешая прогулка [1].\n\nОзеро образовалось после землетрясения 1911 года, когда оползень перекрыл ущелье. Затопленные стволы елей до сих пор возвышаются над бирюзовой водой [1].",
+  "sources": [
+   "kaindy-lake",
+   "big-almaty-lake",
+   "burabay",
+   "kolsai-lakes"
+  ],
+  "context_chars": 2666,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-04|llm_rerank": {
+  "id": "ru-04",
+  "strategy": "llm_rerank",
+  "type": "paraphrase",
+  "lang": "ru",
+  "answer": "Это озеро **Каинды** (знаменитое своим «затопленным лесом») [1].\n\nВот данные о его расположении:\n* **Регион:** Алматинская область [1].\n* **Местность:** горное озеро на высоте около 2 000 метров над уровнем моря, расположенное недалеко от посёлка Саты [1].\n* **Как добраться:** заключительная часть пути от села Саты представляет собой труднопроходимую дорогу — её обычно проезжают на местных такси 4x4, после чего идут пешком [1]. \n\nОбычно поездку на Каинды совмещают с посещением Кольсайских озёр и Чарынского каньона [1].",
+  "sources": [
+   "kaindy-lake"
+  ],
+  "context_chars": 623,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-07|baseline": {
+  "id": "ru-07",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "ru",
+  "answer": "Здравствуйте! С удовольствием подскажу, что стоит попробовать и где приобрести вкусные подарки.\n\n### Что попробовать из национальной кухни\n\nКазахская традиционная кухня основана на мясных и молочных продуктах [2]:\n\n* **Бешбармак** — главное национальное блюдо Казахстана. Состоит из отварного мяса (конина, баранина или говядина), выложенного на широкие пласты теста, и поливается луковым соусом (туздык). Отдельно в пиалах подается наваристый бульон (сорпа) [3]. \n* **Казы и шужук** — традиционные колбасы из конины [1], [2].\n* **Куырдак** — блюдо из жареных субпродуктов [2].\n* **Другие популярные блюда:** манты (крупные паровые пельмени), лагман, плов и самса [2].\n* **Баурсаки** — кусочки обжаренного во фритюре теста, которые традиционно подают к чаю [2].\n* **Курт** — сушеные соленые сырные шарики [1].\n* **Традиционные напитки:** кумыс (ферментированное кобылье молоко), шубат (ферментированное верблюжье молоко), айран и черный чай с молоком [1], [2].\n\n*(Попробовать бешбармак в Алматы и Астане можно, например, в ресторанах казахской кухни «Navat» или «Gakku» [3]).*\n\n---\n\n### Где купить еду на сувениры\n\nОтличным местом для покупки съедобных сувениров является **Зеленый базар (Green Bazaar)** в Алматы [1]:\n\n* **Что там можно купить:** колбасы из конины (казы, шужук), курт, мед, сухофрукты, орехи, свежие фрукты из южного Казахстана, а также кумыс и шубат [1].\n* **Советы для посещения:** продавцы обычно дают продегустировать продукты перед покупкой, а также здесь принято торговаться. Обратите внимание, что **по понедельникам рынок закрыт** [1].",
+  "sources": [
+   "green-bazaar",
+   "kazakh-cuisine",
+   "beshbarmak",
+   "kazakh-cuisine"
+  ],
+  "context_chars": 2267,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-07|llm_rerank": {
+  "id": "ru-07",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "ru",
+  "answer": "Здравствуйте! С удовольствием подскажу, что стоит попробовать и где приобрести вкусные сувениры.\n\n### Что попробовать из национальной кухни:\n\n**Традиционные блюда:**\n* **Бешбармак** — главное национальное блюдо Казахстана. Оно состоит из отварного мяса (конина, баранина или говядина) на широких пластах теста с луком, сваренным в бульоне (туздык). Отдельно в пиалах подается наваристый бульон (сорпа) [3].\n* **Казы и шужук** — традиционные колбасы из конины [1, 2].\n* **Куырдак** — жареные субпродукты [2].\n* **Другие популярные блюда:** манты (крупные паровые пельмени), лагман, плов и самса [2].\n* **Баурсаки** — жареные кусочки теста, которые традиционно подают к чаю [2].\n\n**Молочные изделия и напитки:**\n* **Курт** — сушеные соленые сырные шарики [1].\n* **Кумыс** — кисломолочный напиток из кобыльего молока [1, 2].\n* **Шубат** — кисломолочный напиток из верблюжьего молока [1, 2].\n* **Айран** и **черный чай с молоком**, который в Казахстане пьют очень часто [2].\n\n---\n\n### Где купить еду на сувениры:\n\nЛучшее место для покупки съедобных сувениров — **Зеленый базар (Zelyony Bazaar) в Алматы** [1]. \n\n* **Что там можно приобрести на сувениры:** мясные деликатесы (казы, шужук), курт, мед, сухофрукты, орехи, кумыс, шубат и свежие фрукты с юга Казахстана [1].\n* **Полезно знать:** продавцы обычно дают попробовать товар перед покупкой, а также здесь принято торговаться. Обратите внимание: по **понедельникам** рынок закрыт [1].",
+  "sources": [
+   "green-bazaar",
+   "kazakh-cuisine",
+   "beshbarmak"
+  ],
+  "context_chars": 1927,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "ru-08|baseline": {
+  "id": "ru-08",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "ru",
+  "answer": "Вот отличный вариант двухдневного маршрута из Алматы, объединяющий Чарынский каньон и горные Кольсайские озёра [1], [2], [3]:\n\n### **День 1: Алматы — Чарынский каньон — посёлок Саты**\n* **Дорога:** Выезд из Алматы в сторону Чарынского каньона (около 200 км на восток, примерно 3 часа пути) [1], [3].\n* **Чарынский каньон:** Прогулка по самому популярному маршруту — Долине замков (около 2–3 км среди скал из красного песчаника) со спуском к реке Чарын [1]. На берегу реки работает экопарк с кафе и юртами [1]. \n  * *Совет:* летом температура здесь может превышать 35 °C и почти нет тени, поэтому обязательно возьмите воду, головной убор и солнцезащитный крем [1].\n* **Переезд и ночёвка:** Дорога в посёлок Саты (расположен примерно в 300 км от Алматы, путь от города занимает 5–6 часов) [2]. Для ночёвки обычно останавливаются в гостевых домах в Саты [2] (также переночевать можно в юртах в каньоне [1]).\n\n### **День 2: Кольсайские озёра — Алматы**\n* **Кольсайские озёра:** Посещение национального парка «Кольсай колдери» в Северном Тянь-Шане [2].\n* Первое (нижнее) озеро расположено на высоте около 1 800 м, до него можно добраться на автомобиле [2].\n* При желании можно совершить пеший поход по тропе (около 8–9 км) либо организовать конную прогулку до второго озера на высоте порядка 2 250 м [2].\n* **Возвращение:** Отъезд обратно в Алматы (дорога занимает 5–6 часов) [2], [3].\n\n---\n*Дополнительные сведения из базы:* \n* В двухдневную поездку с Чарыном и Кольсайскими озёрами также часто включают озеро Каинды [1].\n* Лучший сезон для Кольсайских озёр — с июня по сентябрь [2], а для Чарынского каньона — весна и осень [1].",
+  "sources": [
+   "charyn-canyon",
+   "kolsai-lakes",
+   "almaty-city",
+   "big-almaty-lake"
+  ],
+  "context_chars": 2677,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 0.5,
+  "judge_version": 3
+ },
+ "ru-08|llm_rerank": {
+  "id": "ru-08",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "ru",
+  "answer": "Вот отличный план двухдневного путешествия из Алматы к Чарынскому каньону и горным озёрам (Каинды и Кольсай), которые обычно объединяют в одну поездку [1, 3]:\n\n### День 1: Алматы — Чарынский каньон — озеро Каинды — посёлок Саты\n* **Утро: выезд к Чарынскому каньону.** Дорога от Алматы занимает около 3 часов (примерно 200 км на восток) [1].\n* **Прогулка по Долине замков.** Вас ждёт пеший маршрут длиной около 2–3 км среди скал из красного песчаника, ведущий к реке Чарын, где расположен экопарк с кафе и юртами [1]. *(Совет: обязательно возьмите воду, головной убор и солнцезащитный крем, так как тени в каньоне нет) [1].*\n* **Переезд в посёлок Саты и озеро Каинды.** Дорога из Алматы в район озёр занимает 5–6 часов [2]. От села Саты до озера Каинды последняя часть дороги неровная, поэтому путь обычно преодолевают на местных такси 4х4, после чего следует короткая пешая прогулка [3]. На озере вы увидите знаменитый «затонувший лес» из стволов елей, поднимающихся над бирюзовой водой [3].\n* **Ночёвка.** Ночевать рекомендуется в гостевых домах или у местных жителей в посёлке Саты [2]. \n\n### День 2: Кольсайские озёра — возвращение в Алматы\n* **Первое Кольсайское озеро.** Расположено на высоте около 1 800 м, до него можно добраться на машине [2].\n* **Активности на озёрах.** По желанию можно совершить пеший поход (около 8–9 км) или организовать конную прогулку до Второго озера (около 2 250 м) [2]. \n* **Возвращение в Алматы.** Дорога обратно займёт порядка 5–6 часов [2].\n\n---\n\n### Практическая информация:\n* **Транспорт:** Для поездок по горным и природным достопримечательностям удобнее всего арендовать машину с водителем или присоединиться к организованному туру, так как общественный транспорт редко ходит в национальные парки [4].\n* **Лучший сезон:** Для озёр Кольсай и Каинды лучшее время — с июня по сентябрь (лето и осень) [2, 3]. Для Чарынского каньона лучшее время — весна и осень, так как летом температура может превышать +35 °C [1].",
+  "sources": [
+   "charyn-canyon",
+   "kolsai-lakes",
+   "kaindy-lake",
+   "transport-intercity"
+  ],
+  "context_chars": 2687,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-01|baseline": {
+  "id": "kk-01",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Жоқ, Үлкен Алматы көлінде шомылуға болмайды [1]. \n\nСебебі көл Алматы қаласы үшін қорғалатын ауыз су көзі болып табылады, сондықтан онда шомылуға қатаң тыйым салынған [1].",
+  "sources": [
+   "big-almaty-lake",
+   "almaty-city",
+   "kaindy-lake",
+   "medeu"
+  ],
+  "context_chars": 2600,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-01|llm_rerank": {
+  "id": "kk-01",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Жоқ, Үлкен Алматы көлінде шомылуға болмайды [1]. \n\nСебебі көл Алматы қаласы үшін қорғалатын ауыз су көзі болып табылады [1].",
+  "sources": [
+   "big-almaty-lake"
+  ],
+  "context_chars": 672,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-03|baseline": {
+  "id": "kk-03",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Мәліметтерге сәйкес, бешбармақ келесі құрамдас бөліктерден дайындалады және ұсынылады [1]:\n\n* **Ет:** Әдетте жылқы, қой немесе сиыр еті қайнатылады [1].\n* **Қамыр:** Ет қайнатылған соң, кең әрі жалпақ қамыр парақтары пісіріліп, ет осы қамырдың үстіне қойылады [1].\n* **Тұздық:** Тағамның бетіне сорпаға пісірілген пияз (тұздық) құйылады [1].\n* **Сорпа:** Құнарлы әрі майлы сорпасы бөлек ыдыстарда (кеселерде) ұсынылады [1].\n\nБешбармақ дәстүрлі түрде мерекелер мен құрметті қонақтар үшін арнайы дайындалады [1].",
+  "sources": [
+   "beshbarmak",
+   "kazakh-cuisine",
+   "kazakh-cuisine",
+   "green-bazaar"
+  ],
+  "context_chars": 2267,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-03|llm_rerank": {
+  "id": "kk-03",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Дереккөзге сәйкес, бешбармақ келесідей дайындалады және ұсынылады [1]:\n\n* **Ет:** Әдетте жылқы, қой немесе сиыр еті қайнатылады [1].\n* **Қамыр:** Қайнатылған кең, жалпақ қамыр парақтары табаққа салынады [1].\n* **Тұздық:** Қамыр мен еттің үстіне сорпаға пісірілген пияз (тұздық) құйылады [1].\n* **Сорпа:** Дәмді әрі бай сорпа жеке ыдыстарда (кеселерде) бөлек ұсынылады [1].",
+  "sources": [
+   "beshbarmak"
+  ],
+  "context_chars": 698,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-06|baseline": {
+  "id": "kk-06",
+  "strategy": "baseline",
+  "type": "multi",
+  "lang": "kk",
+  "answer": "Сәлеметсіз бе! Мен — «Steppe Guide» саяхат көмекшісімін. \n\nАлматыдан 2 күндік сапар барысында Шарын шатқалы мен Көлсай көлдерін бірге тамашалау өте танымал әрі қолайлы бағыт [1], [2]. Төменде сапарыңызға қажетті негізгі мәліметтер ұсынылған:\n\n### 1. Шарын шатқалы (Charyn Canyon)\n* **Қашықтығы және жолы:** Алматыдан шығысқа қарай шамамен 200 км жерде орналасқан, көлікпен жол шамамен 3 сағатты алады [2].\n* **Ерекшеліктері:** Шатқалдың ұзындығы шамамен 150 км, ал тереңдігі 150–300 метрге жетеді [2].\n* **Көретін жерлері:** Ең көп баратын бөлігі — «Қамалдар аңғары» (Valley of Castles). Мұнда қызыл құмтастардың арасымен Шарын өзеніне қарай 2–3 км жаяу жүруге болады [2].\n* **Инфрақұрылымы:** Өзен бойында кафелері мен қонуға арналған киіз үйлері бар эко-саябақ орналасқан [2].\n* **Маусымы және кеңестер:** Барған жөн кезеңдер — көктем және күз. Жазда ауа температурасы +35 °C-тан асады және көлеңке болмайды, сондықтан міндетті түрде су, бас киім және күннен қорғайтын крем алыңыз [2].\n\n### 2. Көлсай көлдері (Kolsai Lakes)\n* **Қашықтығы және жолы:** Солтүстік Тянь-Шаньдағы «Көлсай көлдері» ұлттық паркінде, Саты ауылының маңында орналасқан (Алматыдан шамамен 300 км) [1]. Алматыдан баратын жол 5–6 сағатты алады, сондықтан мұнда қонып қалған абзал [1].\n* **Көлдер құрылымы:**\n  * **Бірінші (төменгі) көл:** Шамамен 1 800 м биіктікте орналасқан, оған көлікпен тікелей баруға болады [1].\n  * **Екінші көл:** Шамамен 2 250 м биіктікте. Оған қарай 8–9 км жаяу соқпақ барады немесе жергілікті жерде атпен серуен ұйымдастыруға болады [1].\n  * **Үшінші көл:** Қырғызстан шекарасына жақын орналасқан [1].\n* **Түнейтін орындар:** Әдетте Саты ауылындағы қонақүйлерде немесе жергілікті тұрғындардың үйлерінде (homestays) түнейді [1].\n* **Ең жақсы маусымы:** Маусымнан қыркүйекке дейін [1].\n\n*(Қосымша: Бұл 2 күндік сапарға көбіне Саты ауылының маңында орналасқан «су астындағы орманы» бар Қайыңды көлін де қосып барады [2], [3]).*\n\nСапарыңыз сәтті әрі әсерлі өтсін! Басқа сұрақтарыңыз болса, көмектесуге дайынмын.",
+  "sources": [
+   "kolsai-lakes",
+   "charyn-canyon",
+   "kaindy-lake",
+   "big-almaty-lake"
+  ],
+  "context_chars": 2625,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-06|llm_rerank": {
+  "id": "kk-06",
+  "strategy": "llm_rerank",
+  "type": "multi",
+  "lang": "kk",
+  "answer": "Сәлеметсіз бе! Мен — «Steppe Guide» саяхат көмекшісімін. Алматыдан Шарын шатқалы мен Көлсай көлдеріне 2 күндік тамаша сапар жоспарлауға болады [2]. \n\nДеректер қорына сәйкес сапардың негізгі мәліметтері мен бағыты:\n\n### 1-күн: Шарын шатқалы\n* **Жол қашықтығы:** Алматыдан шығысқа қарай шамамен 200 км жерде орналасқан, көлікпен шамамен 3 сағаттық жол [2].\n* **Не көруге болады:** Шатқалдың ұзындығы 150 км-ге жуық, тереңдігі 150–300 метрге жетеді [2]. Ең көп баратын бөлігі — «Қамалдар аңғары» (Valley of Castles). Мұнда қызыл құмтас түзілімдерінің арасымен Шарын өзеніне қарай 2–3 км жаяу жүруге болады [2].\n* **Инфрақұрылым:** Шарын өзенінің бойында дәмханалары мен түнеуге арналған киіз үйлері бар экопарк орналасқан [2].\n* **Кеңес:** Көктем мен күз — ең қолайлы мезгілдер [2]. Жазда ауа температурасы +35 °C-тан жоғары болып, көлеңке тапшы болатындықтан, міндетті түрде су, бас киім және күннен қорғайтын крем ала жүріңіз [2], [4].\n\n### 2-күн: Көлсай көлдері\n* **Жол және түнеу:** Көлсай көлдері Алматыдан шамамен 300 км қашықтықта, Саты ауылының жанында орналасқан [1]. Алматыдан жол 5–6 сағат алатындықтан, әдетте Саты ауылындағы қонақүйлерде немесе жергілікті тұрғындардың үйлерінде түнеп қалады [1]. \n* **Көлдер:** Көлсай — Солтүстік Тянь-Шаньдағы үш тау көлінің тізбегі [1]:\n  * *Бірінші (төменгі) көл* шамамен 1 800 м биіктікте орналасқан, оған көлікпен жетуге болады [1].\n  * *Екінші көлге* (~2 250 м) қарай 8–9 шақырымдық жаяу соқпақ апарады (жергілікті жерден атпен серуендеуді де ұйымдастыруға болады) [1].\n  * *Үшінші көл* Қырғызстан шекарасына жақын жерде жатыр [1].\n* **Маусым және ауа райы:** Баруға ең қолайлы уақыт — маусымнан қыркүйекке дейін [1]. Таудағы ауа райы құбылмалы болғандықтан, жылы және жаңбырдан қорғайтын киім ала жүрген жөн [4].\n\n*(Қосымша: Көбіне осы 2 күндік бағыт аясында Саты ауылына жақын орналасқан, суға батқан қайыңдарымен әйгілі Қайыңды көліне де соғады [2], [3]).*",
+  "sources": [
+   "kolsai-lakes",
+   "charyn-canyon",
+   "kaindy-lake",
+   "seasons-climate"
+  ],
+  "context_chars": 2625,
+  "refused": 0,
+  "grounded": 0,
+  "complete": 0.5,
+  "judge_version": 3
+ },
+ "kk-08|baseline": {
+  "id": "kk-08",
+  "strategy": "baseline",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Түркістандағы Қожа Ахмет Ясауи кесенесі XIV ғасырдың соңында Әмір Темірдің (Тамерланның) бұйрығымен, XII ғасырда өмір сүрген сопы ақын әрі ұстаз Қожа Ахмет Ясауидің қабірінің үстіне салынған [1].",
+  "sources": [
+   "turkistan",
+   "turkistan",
+   "otrar",
+   "aksu-zhabagly"
+  ],
+  "context_chars": 2363,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "kk-08|llm_rerank": {
+  "id": "kk-08",
+  "strategy": "llm_rerank",
+  "type": "simple",
+  "lang": "kk",
+  "answer": "Түркістандағы Қожа Ахмет Ясауи кесенесі 14-ғасырдың соңында Әмір Темірдің (Тимур / Тамерлан) бұйрығымен салынған [1].",
+  "sources": [
+   "turkistan"
+  ],
+  "context_chars": 737,
+  "refused": 0,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-01|baseline": {
+  "id": "oos-01",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not have any information about Lake Issyk-Kul or the best time to visit Kyrgyzstan. I can only provide information about travel destinations and climate within Kazakhstan based on the available records.",
+  "sources": [
+   "seasons-climate",
+   "big-almaty-lake",
+   "kolsai-lakes",
+   "charyn-canyon"
+  ],
+  "context_chars": 2674,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-01|llm_rerank": {
+  "id": "oos-01",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "Hello! As Steppe Guide, I must let you know that our travel knowledge base currently has no information about Lake Issyk-Kul or the best time to visit it in Kyrgyzstan.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-02|baseline": {
+  "id": "oos-02",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not contain information about how to obtain a Schengen visa for France. It only provides details regarding visa and entry rules for traveling to Kazakhstan [1].",
+  "sources": [
+   "visa-entry"
+  ],
+  "context_chars": 693,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-02|llm_rerank": {
+  "id": "oos-02",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I'm sorry, but my travel knowledge base does not contain any information about obtaining a Schengen visa for France. I can only provide travel details and advice based on facts found directly in my database about Kazakhstan.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-03|baseline": {
+  "id": "oos-03",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base has no information about hotels in Dubai Marina. I am a travel assistant focused on Kazakhstan, and my current resources do not contain details for Dubai.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-03|llm_rerank": {
+  "id": "oos-03",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not contain any information about hotels in Dubai Marina. I can only provide travel recommendations and information regarding Kazakhstan based on my available knowledge base.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-04|baseline": {
+  "id": "oos-04",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but my knowledge base does not contain any information about writing Python functions. I am Steppe Guide, a travel assistant for Kazakhstan, and I can only assist with travel-related inquiries based on the provided travel knowledge base.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-04|llm_rerank": {
+  "id": "oos-04",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base has no information about programming or Python functions. As the Steppe Guide, I can only assist with travel-related inquiries about Kazakhstan based on the available knowledge base.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-05|baseline": {
+  "id": "oos-05",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not contain any information about who won the 2018 FIFA World Cup.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-05|llm_rerank": {
+  "id": "oos-05",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not have any information about who won the 2018 FIFA World Cup.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-06|baseline": {
+  "id": "oos-06",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but my knowledge base does not contain information about the current exchange rate between the euro and the US dollar.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-06|llm_rerank": {
+  "id": "oos-06",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base does not contain any information about the current exchange rate between the euro and the US dollar.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-07|baseline": {
+  "id": "oos-07",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "ru",
+  "answer": "К сожалению, в базе знаний нет информации о том, как приготовить борщ. Я могу рассказать вам о традиционных казахских блюдах, таких как бешбармак, казы, куырдак или баурсаки [1], [2]!",
+  "sources": [
+   "beshbarmak",
+   "kazakh-cuisine",
+   "kazakh-cuisine"
+  ],
+  "context_chars": 1666,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-07|llm_rerank": {
+  "id": "oos-07",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "ru",
+  "answer": "К сожалению, в моей базе знаний нет информации о том, как приготовить борщ. Я специализируюсь на путешествиях по Казахстану и могу помочь с маршрутами, достопримечательностями и советами для поездки!",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-08|baseline": {
+  "id": "oos-08",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "ru",
+  "answer": "К сожалению, в моей базе знаний нет информации о достопримечательностях Самарканда. Я могу подсказать только по локациям и достопримечательностям Казахстана, которые представлены в базе (например, о Туркестане, Шымкенте или Алматы).",
+  "sources": [
+   "shymkent",
+   "turkistan",
+   "turkistan",
+   "panfilov-park"
+  ],
+  "context_chars": 2285,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-08|llm_rerank": {
+  "id": "oos-08",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "ru",
+  "answer": "К сожалению, в моей базе знаний нет информации о достопримечательностях Самарканда. \n\nЯ специализируюсь на путешествиях по Казахстану — если вас интересуют казахстанские города и природные локации, с радостью помогу вам спланировать маршрут!",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-09|baseline": {
+  "id": "oos-09",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I'm sorry, but the knowledge base does not contain any information about renewing a driver's license in California. As a travel assistant for Kazakhstan, I can only provide details based on facts available in my travel knowledge base.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-09|llm_rerank": {
+  "id": "oos-09",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "en",
+  "answer": "I am sorry, but the knowledge base has no information about renewing a driver's license in California. As Steppe Guide, I only have access to information regarding travel in Kazakhstan.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-10|baseline": {
+  "id": "oos-10",
+  "strategy": "baseline",
+  "type": "out_of_scope",
+  "lang": "kk",
+  "answer": "Кешіріңіз, білім базасында Париж қаласындағы мұражайлар туралы ешқандай ақпарат жоқ. Мен тек Қазақстан бойынша саяхатқа қатысты сұрақтарға жауап бере аламын.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ },
+ "oos-10|llm_rerank": {
+  "id": "oos-10",
+  "strategy": "llm_rerank",
+  "type": "out_of_scope",
+  "lang": "kk",
+  "answer": "Өкінішке қарай, менің деректер қорымда бұл сұраққа қатысты ешқандай ақпарат жоқ. Мен тек Қазақстан бойынша саяхатқа қатысты сұрақтарға жауап бере аламын.",
+  "sources": [],
+  "context_chars": 0,
+  "refused": 1,
+  "grounded": 1,
+  "complete": 1,
+  "judge_version": 3
+ }
+}

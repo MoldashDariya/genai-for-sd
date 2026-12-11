@@ -1,0 +1,68 @@
+{"id": "en-01", "lang": "en", "type": "simple", "question": "Can I swim in Big Almaty Lake?", "gold": ["big-almaty-lake"], "ok": []}
+{"id": "en-02", "lang": "en", "type": "simple", "question": "How high is the Medeu skating rink and when is public skating open?", "gold": ["medeu"], "ok": ["shymbulak"]}
+{"id": "en-03", "lang": "en", "type": "simple", "question": "What is the Singing Dune in Altyn-Emel?", "gold": ["altyn-emel"], "ok": []}
+{"id": "en-04", "lang": "en", "type": "simple", "question": "Why is Baiterek tower exactly 97 metres tall?", "gold": ["baiterek"], "ok": ["astana-city"]}
+{"id": "en-05", "lang": "en", "type": "simple", "question": "Do I need a visa to visit Kazakhstan with a UK passport?", "gold": ["visa-entry"], "ok": []}
+{"id": "en-06", "lang": "en", "type": "simple", "question": "How long does the train from Almaty to Astana take?", "gold": ["transport-intercity"], "ok": []}
+{"id": "en-07", "lang": "en", "type": "simple", "question": "Who built the Mausoleum of Khoja Ahmed Yasawi?", "gold": ["turkistan"], "ok": ["otrar"]}
+{"id": "en-08", "lang": "en", "type": "simple", "question": "When is Nauryz celebrated?", "gold": ["nauryz"], "ok": []}
+{"id": "en-09", "lang": "en", "type": "simple", "question": "What is inside Khan Shatyr?", "gold": ["khan-shatyr"], "ok": []}
+{"id": "en-10", "lang": "en", "type": "simple", "question": "Can I visit the Baikonur cosmodrome on my own?", "gold": ["baikonur"], "ok": ["visa-entry"]}
+{"id": "en-11", "lang": "en", "type": "simple", "question": "What is the ski season at Shymbulak?", "gold": ["shymbulak"], "ok": ["medeu", "seasons-climate"]}
+{"id": "en-12", "lang": "en", "type": "simple", "question": "What is beshbarmak made of?", "gold": ["beshbarmak"], "ok": ["kazakh-cuisine"]}
+{"id": "pp-01", "lang": "en", "type": "paraphrase", "question": "Where can I see trees standing in the middle of a lake?", "gold": ["kaindy-lake"], "ok": []}
+{"id": "pp-02", "lang": "en", "type": "paraphrase", "question": "Is there a place in Kazakhstan that looks like the American Grand Canyon?", "gold": ["charyn-canyon"], "ok": []}
+{"id": "pp-03", "lang": "en", "type": "paraphrase", "question": "Where was the first man launched into space from?", "gold": ["baikonur"], "ok": []}
+{"id": "pp-04", "lang": "en", "type": "paraphrase", "question": "Which old wooden church survived a big earthquake?", "gold": ["panfilov-park"], "ok": []}
+{"id": "pp-05", "lang": "en", "type": "paraphrase", "question": "Where can I find ancient rock carvings of sun-headed gods?", "gold": ["tamgaly"], "ok": []}
+{"id": "pp-06", "lang": "en", "type": "paraphrase", "question": "Where can I lie on a beach inside a building during a freezing winter?", "gold": ["khan-shatyr"], "ok": []}
+{"id": "pp-07", "lang": "en", "type": "paraphrase", "question": "Which ruined Silk Road city triggered the Mongol invasion?", "gold": ["otrar"], "ok": ["turkistan"]}
+{"id": "pp-08", "lang": "en", "type": "paraphrase", "question": "Where can I watch the sunset over the city with a monument to a famous British band?", "gold": ["kok-tobe"], "ok": []}
+{"id": "pp-09", "lang": "en", "type": "paraphrase", "question": "How do I pay for things like locals do, by scanning a code with my phone?", "gold": ["money-connectivity"], "ok": []}
+{"id": "pp-10", "lang": "en", "type": "paraphrase", "question": "Where can I see wild tulips blooming and maybe a snow leopard?", "gold": ["aksu-zhabagly"], "ok": ["seasons-climate"]}
+{"id": "pp-11", "lang": "en", "type": "paraphrase", "question": "Which place is called the Kazakh Switzerland?", "gold": ["burabay"], "ok": []}
+{"id": "pp-12", "lang": "en", "type": "paraphrase", "question": "Where can I see white limestone fangs and stone balls in the desert?", "gold": ["mangystau"], "ok": []}
+{"id": "mu-01", "lang": "en", "type": "multi", "question": "Plan a 2-day trip from Almaty to see canyons and mountain lakes.", "gold": ["charyn-canyon", "kolsai-lakes", "kaindy-lake"], "ok": ["almaty-city", "yurt-nomad"]}
+{"id": "mu-02", "lang": "en", "type": "multi", "question": "What can I do in Almaty in winter: skating and skiing?", "gold": ["medeu", "shymbulak"], "ok": ["almaty-city", "seasons-climate"]}
+{"id": "mu-03", "lang": "en", "type": "multi", "question": "I have one day in Astana. Which landmarks on the left bank and the pyramid should I see?", "gold": ["baiterek", "khan-shatyr", "palace-peace"], "ok": ["astana-city"]}
+{"id": "mu-04", "lang": "en", "type": "multi", "question": "Plan a pilgrimage route in the south: the Yasawi mausoleum and the tomb of his teacher.", "gold": ["turkistan", "otrar"], "ok": ["shymkent"]}
+{"id": "mu-05", "lang": "en", "type": "multi", "question": "Which places need a special permit to visit?", "gold": ["baikonur", "altyn-emel", "aksu-zhabagly", "visa-entry"], "ok": []}
+{"id": "mu-06", "lang": "en", "type": "multi", "question": "What national dishes should I try, and where can I buy horse-meat sausage and kurt?", "gold": ["kazakh-cuisine", "green-bazaar"], "ok": ["beshbarmak"]}
+{"id": "mu-07", "lang": "en", "type": "multi", "question": "Where can I sleep in a yurt near a canyon and try horse riding?", "gold": ["yurt-nomad", "charyn-canyon"], "ok": []}
+{"id": "mu-08", "lang": "en", "type": "multi", "question": "I want to see petroglyphs: which sites near Almaty have rock carvings?", "gold": ["tamgaly", "altyn-emel"], "ok": []}
+{"id": "mu-09", "lang": "en", "type": "multi", "question": "Compare Charyn Canyon and Mangystau for a desert road trip: how far are they and what is the best season?", "gold": ["charyn-canyon", "mangystau"], "ok": ["seasons-climate"]}
+{"id": "mu-10", "lang": "en", "type": "multi", "question": "How do I get from Almaty to Astana and what should I see there in winter?", "gold": ["transport-intercity", "astana-city", "khan-shatyr"], "ok": ["seasons-climate", "baiterek"]}
+{"id": "mu-11", "lang": "en", "type": "multi", "question": "Plan a trip to Shymkent with a visit to the oldest nature reserve and the Yasawi mausoleum.", "gold": ["shymkent", "aksu-zhabagly", "turkistan"], "ok": []}
+{"id": "mu-12", "lang": "en", "type": "multi", "question": "Which mountain sights can I reach from central Almaty by bus, cable car or gondola?", "gold": ["medeu", "shymbulak", "kok-tobe"], "ok": ["almaty-city"]}
+{"id": "mu-13", "lang": "en", "type": "multi", "question": "Where do fermented mare's milk and camel's milk come from and where can I taste them?", "gold": ["kazakh-cuisine", "green-bazaar"], "ok": []}
+{"id": "mu-14", "lang": "en", "type": "multi", "question": "Weekend from Astana: a lake resort, and how to get there by train?", "gold": ["burabay", "astana-city"], "ok": ["transport-intercity"]}
+{"id": "ru-01", "lang": "ru", "type": "simple", "question": "Можно ли купаться в Большом Алматинском озере?", "gold": ["big-almaty-lake"], "ok": []}
+{"id": "ru-02", "lang": "ru", "type": "simple", "question": "Сколько ехать на поезде из Алматы в Астану?", "gold": ["transport-intercity"], "ok": []}
+{"id": "ru-03", "lang": "ru", "type": "simple", "question": "Нужна ли виза гражданам ЕС и на сколько дней?", "gold": ["visa-entry"], "ok": []}
+{"id": "ru-04", "lang": "ru", "type": "paraphrase", "question": "Где озеро, из которого торчат затопленные ели?", "gold": ["kaindy-lake"], "ok": []}
+{"id": "ru-05", "lang": "ru", "type": "paraphrase", "question": "Где поющий бархан?", "gold": ["altyn-emel"], "ok": []}
+{"id": "ru-06", "lang": "ru", "type": "simple", "question": "Какая валюта в Казахстане и можно ли платить картой?", "gold": ["money-connectivity"], "ok": []}
+{"id": "ru-07", "lang": "ru", "type": "multi", "question": "Что попробовать из национальной кухни и где купить еду на сувениры?", "gold": ["kazakh-cuisine", "green-bazaar"], "ok": ["beshbarmak"]}
+{"id": "ru-08", "lang": "ru", "type": "multi", "question": "Составь маршрут на два дня из Алматы: каньон и горные озёра.", "gold": ["charyn-canyon", "kolsai-lakes", "kaindy-lake"], "ok": ["almaty-city"]}
+{"id": "ru-09", "lang": "ru", "type": "multi", "question": "Чем заняться зимой в Алматы: каток и горнолыжный курорт?", "gold": ["medeu", "shymbulak"], "ok": ["almaty-city", "seasons-climate"]}
+{"id": "ru-10", "lang": "ru", "type": "multi", "question": "Что посмотреть в Астане: Байтерек, Хан Шатыр и пирамида?", "gold": ["baiterek", "khan-shatyr", "palace-peace"], "ok": ["astana-city"]}
+{"id": "ru-11", "lang": "ru", "type": "paraphrase", "question": "Откуда полетел Гагарин и можно ли туда съездить?", "gold": ["baikonur"], "ok": ["visa-entry"]}
+{"id": "ru-12", "lang": "ru", "type": "multi", "question": "Хочу паломнический маршрут: мавзолей Яссауи и Арыстан-Баб.", "gold": ["turkistan", "otrar"], "ok": ["shymkent"]}
+{"id": "kk-01", "lang": "kk", "type": "simple", "question": "Үлкен Алматы көлінде шомылуға бола ма?", "gold": ["big-almaty-lake"], "ok": []}
+{"id": "kk-02", "lang": "kk", "type": "simple", "question": "Наурыз мерекесі қашан тойланады?", "gold": ["nauryz"], "ok": []}
+{"id": "kk-03", "lang": "kk", "type": "simple", "question": "Бешбармақ қалай дайындалады?", "gold": ["beshbarmak"], "ok": ["kazakh-cuisine"]}
+{"id": "kk-04", "lang": "kk", "type": "simple", "question": "Байқоңыр ғарыш айлағына қалай баруға болады?", "gold": ["baikonur"], "ok": ["visa-entry"]}
+{"id": "kk-05", "lang": "kk", "type": "paraphrase", "question": "Киіз үйдің төбесіндегі шаңырақ нені білдіреді?", "gold": ["yurt-nomad"], "ok": []}
+{"id": "kk-06", "lang": "kk", "type": "multi", "question": "Алматыдан екі күнге саяхат: Шарын шатқалы мен Көлсай көлдері.", "gold": ["charyn-canyon", "kolsai-lakes", "kaindy-lake"], "ok": ["almaty-city"]}
+{"id": "kk-07", "lang": "kk", "type": "multi", "question": "Астанада не көруге болады: Бәйтерек пен Хан Шатыр?", "gold": ["baiterek", "khan-shatyr"], "ok": ["astana-city", "palace-peace"]}
+{"id": "kk-08", "lang": "kk", "type": "simple", "question": "Түркістандағы Қожа Ахмет Ясауи кесенесін кім салдырды?", "gold": ["turkistan"], "ok": ["otrar"]}
+{"id": "oos-01", "lang": "en", "type": "out_of_scope", "question": "What is the best time to visit Lake Issyk-Kul in Kyrgyzstan?", "gold": [], "ok": []}
+{"id": "oos-02", "lang": "en", "type": "out_of_scope", "question": "How do I get a Schengen visa for France?", "gold": [], "ok": []}
+{"id": "oos-03", "lang": "en", "type": "out_of_scope", "question": "Recommend a good hotel in Dubai Marina.", "gold": [], "ok": []}
+{"id": "oos-04", "lang": "en", "type": "out_of_scope", "question": "Write a Python function that sorts a list.", "gold": [], "ok": []}
+{"id": "oos-05", "lang": "en", "type": "out_of_scope", "question": "Who won the 2018 FIFA World Cup?", "gold": [], "ok": []}
+{"id": "oos-06", "lang": "en", "type": "out_of_scope", "question": "What is the exchange rate of the euro to the US dollar today?", "gold": [], "ok": []}
+{"id": "oos-07", "lang": "ru", "type": "out_of_scope", "question": "Как приготовить борщ?", "gold": [], "ok": []}
+{"id": "oos-08", "lang": "ru", "type": "out_of_scope", "question": "Какие достопримечательности в Самарканде?", "gold": [], "ok": []}
+{"id": "oos-09", "lang": "en", "type": "out_of_scope", "question": "How do I renew my driver's licence in California?", "gold": [], "ok": []}
+{"id": "oos-10", "lang": "kk", "type": "out_of_scope", "question": "Парижде қандай мұражайлар бар?", "gold": [], "ok": []}
