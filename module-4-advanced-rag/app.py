@@ -1,4 +1,6 @@
 """Streamlit web UI for the Steppe Guide RAG assistant (Module 4: Advanced RAG).  Run:  streamlit run app.py"""
+import base64
+import functools
 import html
 import json
 import re
@@ -11,6 +13,9 @@ import streamlit as st
 from src.config import PROJECT_ROOT, settings
 from eval.metrics import paired_bootstrap_gain
 from src.rag import RagPipeline, build_where
+from ui_text import TEXT
+
+T = TEXT["EN"]  # replaced by the chosen language in the header
 
 REGIONS = ["Almaty", "Akmola", "Turkistan", "Shymkent", "Mangystau", "Kyzylorda", "All Kazakhstan"]
 CATEGORIES = ["city", "sight", "nature", "history", "food", "culture", "practical"]
@@ -25,8 +30,6 @@ EXAMPLES = {
     "KZ": ["Үлкен Алматы көлінде шомылуға бола ма?", "Қыста Астанада не көруге болады?",
            "Алматыдан Шарын шатқалына қалай баруға болады?"],
 }
-PLACEHOLDER = {"EN": "Ask in English, русский or қазақша…", "RU": "Спросите по-русски, in English или қазақша…",
-               "KZ": "Қазақша, по-русски немесе in English сұраңыз…"}
 COMPARE_EXAMPLES = [
     "Can I swim in Big Almaty Lake?",
     "Как приготовить борщ?",
@@ -119,6 +122,13 @@ sup.cite {{color: {ACCENT}; font-family: {MONO}; font-size: .66rem; margin-left:
 .tile .tt i {{font-style: normal; color: {ACCENT}; margin-right: 4px;}}
 .tile .tt u {{text-underline-offset: 3px; text-decoration-thickness: 1px;}}
 .tile .ts {{font-size: .82rem; color: {MUTED}; margin-top: 2px;}}
+.tile .ph.photo {{background-size: cover !important; background-position: center !important;}}
+.tile .ph.photo::after {{content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.45));}}
+.tile .ph.photo .pn, .tile .ph.photo .pc {{color: rgba(255,255,255,.92); z-index: 1;}}
+.tile .cr {{font-family: {MONO}; font-size: .6rem; color: {MUTED}; margin-top: 3px; line-height: 1.3;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}}
+.cr a {{color: {MUTED}; text-decoration: none;}}
+.hero-photo {{display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 2px; margin-top: 30px;}}
 .empty {{border-left: 2px solid {OCHRE}; background: {PAPER}; padding: 12px 16px; color: #5A4A1E; font-size: .92rem;
          max-width: 760px; margin: 10px 0 30px 0;}}
 .welcome {{color: {MUTED}; font-size: .98rem; max-width: 620px; margin: 0 0 22px 0; line-height: 1.6;}}
@@ -243,36 +253,61 @@ def explain_error(exc: Exception) -> str:
     msg = str(exc)
     low = msg.lower()
     if "429" in msg or "quota" in low or "rate" in low or "resource_exhausted" in low:
-        return "The LLM provider is rate-limiting requests. Wait ~30 seconds and ask again."
+        return T["err_rate"]
     if "401" in msg or "403" in msg or "api key" in low or "api_key" in low or "permission" in low:
-        return ("The API key was rejected. Check the API key (`OPENAI_API_KEY` / `DIAL_API_KEY`) in `.env` "
-                "and restart the app.")
+        return T["err_key"]
     if "connect" in low or "timed out" in low or "timeout" in low or "name resolution" in low:
-        return "Could not reach a service (ChromaDB or the LLM API). Check that ChromaDB is running and you are online."
-    return f"Something went wrong: {msg[:300]}"
+        return T["err_net"]
+    return T["err_other"].format(msg=msg[:300])
+
+
+PHOTOS = PROJECT_ROOT / "assets" / "photos"
+
+
+@functools.lru_cache(maxsize=None)
+def photo_credits() -> dict:
+    f = PHOTOS / "credits.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+@functools.lru_cache(maxsize=64)
+def photo_uri(source_id: str) -> str:
+    """Local photo of a place as a data URI (empty string if there is none)."""
+    f = PHOTOS / f"{source_id}.jpg"
+    return "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode() if f.exists() else ""
+
+
+def photo_credit(source_id: str) -> str:
+    c = photo_credits().get(source_id)
+    if not c:
+        return ""
+    who = html.escape(f'{T["photo"]}: {c["artist"] or "Wikimedia Commons"} · {c["license"]}', quote=True)
+    return f'<div class="cr"><a href="{html.escape(c["page"], quote=True)}" target="_blank" title="{who}">{who}</a></div>'
 
 
 def source_tiles(hits) -> str:
     if not hits:
-        return ('<div class="empty">No relevant notes in the knowledge base — the guide says so honestly '
-                'instead of guessing.</div>')
+        return f'<div class="empty">{T["empty_ans"]}</div>'
     tiles = []
     for n, h in enumerate(hits, 1):
         m = h.metadata
         excerpt = html.escape(h.text.split("\n", 1)[-1][:300], quote=True)
+        uri = photo_uri(m["source_id"])
+        bg = f"url('{uri}')" if uri else TILE_BG.get(m["category"], SAND)
         tiles.append(
-            f'<div class="tile" title="{excerpt}"><div class="ph" style="background:{TILE_BG.get(m["category"], SAND)}">'
+            f'<div class="tile"><div class="ph{" photo" if uri else ""}" title="{excerpt}" style="background:{bg}">'
             f'<span class="pn">{n}</span><span class="pc">{html.escape(m["category"])}</span></div>'
-            f'<div class="tt"><i>{n}</i><u>{html.escape(m["title"])}</u></div>'
-            f'<div class="ts">{html.escape(m["region"])} · {html.escape(m["category"])}</div></div>')
-    return '<div class="label" style="margin-top:22px">Sources</div><div class="tiles">' + "".join(tiles) + "</div>"
+            f'<div class="tt" title="{excerpt}"><i>{n}</i><u>{html.escape(m["title"])}</u></div>'
+            f'<div class="ts">{html.escape(m["region"])} · {html.escape(m["category"])}</div>'
+            f'{photo_credit(m["source_id"]) if uri else ""}</div>')
+    return (f'<div class="label" style="margin-top:22px">{T["sources"]}</div><div class="tiles">' + "".join(tiles)
+            + "</div>")
 
 
 def render_answer(result, idx) -> None:
     n = len(result.hits)
     st.markdown(
-        f'<div class="ameta">ANSWER · {n} note{"s" if n != 1 else ""} used · '
-        f'{"re-ranked" if result.strategy == "llm_rerank" else "baseline"} · {result.seconds:.1f}s</div>',
+        '<div class="ameta">' + T["ameta"].format(n=n, how=T["how_" + result.strategy], s=result.seconds) + '</div>',
         unsafe_allow_html=True)
     with st.container(key=f"ans{idx}"):
         st.markdown(format_answer(result.answer), unsafe_allow_html=True)
@@ -291,14 +326,14 @@ def context_rows(result) -> str:
             is_kept = sid in kept
             rows.append(
                 f'<div class="ctx-row{"" if is_kept else " drop"}"><div><div class="ct">{html.escape(m["title"])}</div>'
-                f'<div class="cs">chunk {m.get("chunk", 0) + 1:02d} · distance {c.distance:.2f} · '
-                f'{"kept" if is_kept else "dropped"}</div></div>'
+                f'<div class="cs">{T["chunk"]} {m.get("chunk", 0) + 1:02d} · {T["distance"]} {c.distance:.2f} · '
+                f'{T["kept"] if is_kept else T["dropped"]}</div></div>'
                 f'<div class="cg">{result.grades.get(sid, 0)}/3</div></div>')
     else:
         for h in result.hits:
             m = h.metadata
             rows.append(f'<div class="ctx-row"><div><div class="ct">{html.escape(m["title"])}</div>'
-                        f'<div class="cs">chunk {m.get("chunk", 0) + 1:02d} · kept</div></div>'
+                        f'<div class="cs">{T["chunk"]} {m.get("chunk", 0) + 1:02d} · {T["kept"]}</div></div>'
                         f'<div class="cg">{h.distance:.2f}</div></div>')
     return "".join(rows)
 
@@ -310,15 +345,15 @@ def render_compare_list(hits, grades, cands) -> None:
         st.markdown(f'<div class="src"><span class="g">{"" if g is None else f"{g}/3"}</span>'
                     f'<div class="t">{n}. {html.escape(h.metadata["title"])}</div>'
                     f'<div class="m">{html.escape(h.metadata["region"])} · {h.metadata["category"]} · '
-                    f'distance {h.distance:.2f}</div></div>', unsafe_allow_html=True)
+                    f'{T["distance"]} {h.distance:.2f}</div></div>', unsafe_allow_html=True)
     dropped = [c for c in cands if c.metadata["source_id"] not in kept]
     if dropped:
-        st.markdown(f'<div class="label" style="margin-top:16px">Dropped by the re-ranker · {len(dropped)}</div>',
+        st.markdown(f'<div class="label" style="margin-top:16px">{T["dropped_by"].format(n=len(dropped))}</div>',
                     unsafe_allow_html=True)
         for c in dropped:
             st.markdown(f'<div class="src drop"><span class="g">{grades.get(c.metadata["source_id"], 0)}/3</span>'
                         f'<div class="t">{html.escape(c.metadata["title"])}</div>'
-                        f'<div class="m">{html.escape(c.metadata["region"])} · distance {c.distance:.2f}</div></div>',
+                        f'<div class="m">{html.escape(c.metadata["region"])} · {T["distance"]} {c.distance:.2f}</div></div>',
                         unsafe_allow_html=True)
 
 
@@ -335,24 +370,26 @@ with h_right:
     r1, r2 = st.columns([1.15, 1], vertical_alignment="center")
     with r1:
         lang = st.radio("Language", ["EN", "RU", "KZ"], horizontal=True, key="lang", label_visibility="collapsed")
+    T = TEXT[lang]
+    show_any = lambda v: T["any"] if v == "Any" else v
     with r2:
-        with st.popover("Settings", icon=":material/tune:", use_container_width=True):
-            st.markdown('<div class="label">Retrieval</div>', unsafe_allow_html=True)
-            mode = st.radio("Mode", list(MODES), format_func=MODES.get,
+        with st.popover(T["settings"], icon=":material/tune:", use_container_width=True):
+            st.markdown(f'<div class="label">{T["retrieval"]}</div>', unsafe_allow_html=True)
+            mode = st.radio("Mode", list(MODES), format_func=lambda m: T["mode_" + m], key="mode",
                             index=list(MODES).index(settings.retrieval_strategy), label_visibility="collapsed")
-            top_k = st.slider("Max documents in context (top-k)", 1, 8, settings.top_k)
-            st.markdown('<div class="label" style="margin-top:10px">Metadata filters</div>', unsafe_allow_html=True)
-            region = st.selectbox("Region", ["Any"] + REGIONS)
-            category = st.selectbox("Category", ["Any"] + CATEGORIES)
-            season = st.selectbox("Season", ["Any"] + SEASONS)
-            if st.button("Clear chat", icon=":material/delete:", use_container_width=True):
+            top_k = st.slider(T["topk"], 1, 8, settings.top_k, key="top_k")
+            st.markdown(f'<div class="label" style="margin-top:10px">{T["filters"]}</div>', unsafe_allow_html=True)
+            region = st.selectbox(T["region"], ["Any"] + REGIONS, format_func=show_any, key="region")
+            category = st.selectbox(T["category"], ["Any"] + CATEGORIES, format_func=show_any, key="category")
+            season = st.selectbox(T["season"], ["Any"] + SEASONS, format_func=show_any, key="season")
+            if st.button(T["clear"], icon=":material/delete:", use_container_width=True):
                 st.session_state.messages = []
 
 where = build_where(None if region == "Any" else region, None if category == "Any" else category,
                     None if season == "Any" else season)
 active_filters = [v for v in (region, category, season) if v != "Any"]
 
-tab_chat, tab_compare, tab_eval = st.tabs(["Ask", "Compare pipelines", "Evaluation"])
+tab_chat, tab_compare, tab_eval = st.tabs(T["tabs"])
 
 try:
     pipeline = get_pipeline(mode)
@@ -378,30 +415,25 @@ if n_vectors == 0:
 def render_panel() -> None:
     """Right-hand 'In the context' panel for the latest answer (or how-it-works before the first question)."""
     last = next((m["result"] for m in reversed(st.session_state.messages) if m.get("result")), None)
-    label("In the context")
+    label(T["ctx"])
     if last is None:
-        st.markdown(
-            """<div class="ctx-sum">How the advanced mode picks what the model reads:</div>
-<div class="ctx-steps">
-<div><b>Wide search.</b> Vector search pulls up to 8 candidate notes so nothing relevant is missed.</div>
-<div><b>LLM grading.</b> The LLM grades every candidate 0–3 for this exact question, in any language.</div>
-<div><b>Keep only relevant.</b> Grades below 2 are dropped — an empty context means an honest “no information”.</div>
-<div><b>Grounded answer.</b> The answer cites the kept notes as [1], [2].</div></div>""",
-            unsafe_allow_html=True)
+        steps = "".join(f"<div><b>{b}</b> {txt}</div>" for b, txt in T["steps"])
+        st.markdown(f'<div class="ctx-sum">{T["how_intro"]}</div><div class="ctx-steps">{steps}</div>',
+                    unsafe_allow_html=True)
     else:
         if last.strategy == "llm_rerank":
-            summary = (f"{len(last.candidates)} notes found by vector search, {len(last.hits)} kept after "
-                       "the LLM graded them 0–3.")
+            summary = T["sum_rerank"].format(c=len(last.candidates), k=len(last.hits))
         else:
-            summary = f"{len(last.hits)} notes passed the distance cut-off — baseline mode has no re-ranking."
+            summary = T["sum_base"].format(k=len(last.hits))
         st.markdown(f'<div class="ctx-sum">{summary}</div>{context_rows(last)}', unsafe_allow_html=True)
-        with st.expander("Show the prompt sent to the LLM"):
+        with st.expander(T["prompt"]):
             st.json(last.prompt)
-    filt = f'<span>Filter</span><span>{html.escape(" · ".join(active_filters))}</span>' if active_filters else ""
+    filt = (f'<span>{T["kv_filter"]}</span><span>{html.escape(" · ".join(active_filters))}</span>'
+            if active_filters else "")
     st.markdown(
-        f'<div class="kv"><span>Mode</span><span>{"advanced" if mode == "llm_rerank" else "baseline"} · '
+        f'<div class="kv"><span>{T["kv_mode"]}</span><span>{T["kv_adv"] if mode == "llm_rerank" else T["kv_base"]} · '
         f'top-k {top_k}</span><span>LLM</span><span>{html.escape(settings.chat_model)}</span>'
-        f'<span>Embed</span><span>{html.escape(settings.embedding_model)}</span>{filt}</div>',
+        f'<span>{T["kv_embed"]}</span><span>{html.escape(settings.embedding_model)}</span>{filt}</div>',
         unsafe_allow_html=True)
 
 
@@ -409,26 +441,28 @@ def render_panel() -> None:
 with tab_chat:
     hero_l, hero_r = st.columns([2.7, 1], gap="large")
     hero_l.markdown(
-        f"""<div class="hero"><h1>Ask about Kazakhstan.<br>Every answer shows where it came from.</h1>
-<p>31 places, {n_vectors} hand-checked notes — canyons, lakes, cities, food and rules. If the notes don't cover it,
-the guide says so instead of guessing.</p></div>""", unsafe_allow_html=True)
-    hero_r.markdown(f'{LANDSCAPE_SVG}<div class="cap">Tian Shan · Charyn Canyon · Almaty region</div>',
+        f'<div class="hero"><h1>{T["h1"]}</h1><p>{T["hero_p"].format(n=n_vectors)}</p></div>',
+        unsafe_allow_html=True)
+    hero_uri = photo_uri("charyn-canyon")
+    hero_r.markdown((f'<img class="hero-photo" src="{hero_uri}" alt="Charyn Canyon">' if hero_uri else LANDSCAPE_SVG)
+                    + '<div class="cap">Charyn Canyon · Almaty region</div>'
+                    + (photo_credit("charyn-canyon") .replace('class="cr"', 'class="cr cap"') if hero_uri else ""),
                     unsafe_allow_html=True)
     st.markdown('<div class="rule"></div>', unsafe_allow_html=True)
 
     main, side = st.columns([2.45, 1], gap="large")
     with main:
         conv = st.container()
-        st.markdown('<div class="qlabel">Your question</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="qlabel">{T["qlabel"]}</div>', unsafe_allow_html=True)
         with st.container(key="askform"):
             with st.form("ask", clear_on_submit=True, border=False):
-                f1, f2 = st.columns([7, 1], vertical_alignment="bottom")
-                typed = f1.text_input("Your question", placeholder=PLACEHOLDER[lang], max_chars=1000,
+                f1, f2 = st.columns([6, 1.15], vertical_alignment="bottom")
+                typed = f1.text_input(T["qlabel"], placeholder=T["placeholder"], max_chars=1000,
                                       label_visibility="collapsed")
-                sent = f2.form_submit_button("Ask", type="primary", use_container_width=True)
+                sent = f2.form_submit_button(T["ask"], type="primary", use_container_width=True)
         examples = EXAMPLES[lang]
-        t0c, *tcols = st.columns([0.35] + [len(e) / 30 + 1 for e in examples], vertical_alignment="center")
-        t0c.markdown('<div class="trylabel">Try:</div>', unsafe_allow_html=True)
+        t0c, *tcols = st.columns([0.95] + [len(e) / 30 + 1 for e in examples], vertical_alignment="center")
+        t0c.markdown(f'<div class="trylabel">{T["try"]}</div>', unsafe_allow_html=True)
         for j, (col, ex) in enumerate(zip(tcols, examples)):
             if col.button(ex, key=f"try{j}"):
                 st.session_state.pending = ex
@@ -443,9 +477,7 @@ the guide says so instead of guessing.</p></div>""", unsafe_allow_html=True)
 
     with conv:
         if not st.session_state.messages and not question:
-            st.markdown('<div class="welcome">No question yet. Type one below or pick an example — '
-                        'in <b>English</b>, <b>русский</b> or <b>қазақша</b>. The panel on the right will show '
-                        'which notes the guide used and which it threw away.</div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="welcome">{T["welcome"]}</div>', unsafe_allow_html=True)
         for i, msg in enumerate(st.session_state.messages):
             if msg["role"] == "user":
                 st.markdown(f'<div class="ububble">{html.escape(msg["content"])}</div>', unsafe_allow_html=True)
@@ -460,31 +492,30 @@ the guide says so instead of guessing.</p></div>""", unsafe_allow_html=True)
             st.markdown(f'<div class="ububble">{html.escape(question)}</div>', unsafe_allow_html=True)
             started = time.time()
             result, error = None, None
-            with st.status("Searching the notes…", expanded=False) as status:
+            with st.status(T["st_search"], expanded=False) as status:
                 try:
-                    st.write("Vector search" + (" — wide pool of candidates" if mode == "llm_rerank" else ""))
+                    st.write(T["st_vec"] + (T["st_wide"] if mode == "llm_rerank" else ""))
                     hits = pipeline.retrieve(question, top_k=top_k, where=where)
                     if mode == "llm_rerank":
                         n_cand = len(getattr(pipeline.retriever, "last_candidates", []))
-                        st.write(f"LLM re-ranking — kept **{len(hits)}** of {n_cand} candidates")
+                        st.write(T["st_kept"].format(k=len(hits), n=n_cand))
                     else:
-                        st.write(f"{len(hits)} notes passed the distance cut-off")
-                    st.write("Writing the answer…")
+                        st.write(T["st_cut"].format(k=len(hits)))
+                    st.write(T["st_write"])
                     result = pipeline.answer(question, history=history, top_k=top_k, where=where, hits=hits)
                     result.seconds = time.time() - started
-                    status.update(label=f"Done in {result.seconds:.1f}s · " +
-                                  (f"{len(hits)} note{'s' if len(hits) != 1 else ''}" if hits else "no relevant notes"),
-                                  state="complete")
+                    status.update(label=(T["st_done"].format(s=result.seconds, n=len(hits)) if hits
+                                         else T["st_none"].format(s=result.seconds)), state="complete")
                 except Exception as exc:
                     error = explain_error(exc)
-                    status.update(label="Failed", state="error")
+                    status.update(label=T["st_fail"], state="error")
             if error:
                 st.error(error, icon=":material/error:")
                 st.session_state.messages += [{"role": "user", "content": question, "failed": True},
                                               {"role": "assistant", "content": error, "error": True}]
             else:
                 if not result.hits and active_filters:
-                    st.info("Nothing matched the active metadata filters — clear them in Settings.",
+                    st.info(T["nofilter"],
                             icon=":material/tune:")
                 st.session_state.messages += [
                     {"role": "user", "content": question},
@@ -497,20 +528,18 @@ the guide says so instead of guessing.</p></div>""", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- Compare pipelines
 with tab_compare:
-    st.markdown('<div class="page-h">Same question, two pipelines.</div>'
-                '<div class="lede">Run one question through the Module 3 baseline and the Module 4 re-ranker and see '
-                'which notes each one puts into the model\'s context.</div>', unsafe_allow_html=True)
-    picked = st.selectbox("Example", ["—"] + COMPARE_EXAMPLES, label_visibility="collapsed")
-    cq = st.text_input("Question", value="" if picked == "—" else picked,
-                       placeholder="Type a question or pick an example above")
-    with_answers = st.checkbox("Also generate both answers with the LLM", value=False)
-    if st.button("Compare", type="primary", icon=":material/arrow_forward:"):
+    st.markdown(f'<div class="page-h">{T["cmp_h"]}</div><div class="lede">{T["cmp_lede"]}</div>',
+                unsafe_allow_html=True)
+    picked = st.selectbox("Example", ["—"] + COMPARE_EXAMPLES, label_visibility="collapsed", key="cmp_pick")
+    cq = st.text_input(T["question"], value="" if picked == "—" else picked, placeholder=T["cmp_placeholder"], key="cmp_q")
+    with_answers = st.checkbox(T["with_ans"], value=False, key="cmp_ans")
+    if st.button(T["compare"], type="primary", icon=":material/arrow_forward:"):
         if not cq.strip():
-            st.warning("Type a question or pick an example first.", icon=":material/edit:")
+            st.warning(T["need_q"], icon=":material/edit:")
         else:
             out = {}
             try:
-                with st.spinner("Running both pipelines…"):
+                with st.spinner(T["running"]):
                     for name in ("baseline", "llm_rerank"):
                         p = get_pipeline(name)
                         t0 = time.time()
@@ -529,39 +558,33 @@ with tab_compare:
                 adv_ids = [h.metadata["source_id"] for h in out["llm_rerank"][0]]
                 removed = [i for i in base_ids if i not in adv_ids]
                 added = [i for i in adv_ids if i not in base_ids]
-                plural = lambda n, w: f"<b>{n}</b> {w}{'s' if n != 1 else ''}"
                 if na == 0 and nb > 0:
-                    verdict = (f"Baseline sends {plural(nb, 'note')} to the LLM, but the re-ranker found none of "
-                               "them relevant — the advanced guide answers honestly that the knowledge base has no "
-                               "information.")
+                    verdict = T["v_empty"].format(nb=nb)
                 elif removed or added:
                     parts = []
                     if removed:
-                        parts.append(f"removed {plural(len(removed), 'irrelevant note')}")
+                        parts.append(T["v_removed"].format(n=len(removed)))
                     if added:
-                        parts.append(f"brought in {plural(len(added), 'relevant note')} the baseline cut off")
-                    verdict = ("The re-ranker " + " and ".join(parts) +
-                               " — the model gets a cleaner context, ordered by relevance.")
+                        parts.append(T["v_added"].format(n=len(added)))
+                    verdict = T["v_prefix"] + T["v_join"].join(parts) + T["v_suffix"]
                 else:
-                    verdict = "Both pipelines agree on the notes here; re-ranking confirms the baseline result."
-                st.markdown(f'<div class="verdict"><span class="k">What changed</span>{verdict}</div>',
+                    verdict = T["v_same"]
+                st.markdown(f'<div class="verdict"><span class="k">{T["what_changed"]}</span>{verdict}</div>',
                             unsafe_allow_html=True)
                 left, right = st.columns(2, gap="large")
                 for col, name in ((left, "baseline"), (right, "llm_rerank")):
                     hits, grades, cands, answer, secs = out[name]
                     with col:
                         adv = name == "llm_rerank"
-                        st.markdown(f'<div class="col-h{" adv" if adv else ""}">{"Advanced" if adv else "Baseline"}'
-                                    f'</div><div class="col-sub">'
-                                    f'{"module 4 · llm re-ranking" if adv else "module 3 · vector search"}</div>',
+                        st.markdown(f'<div class="col-h{" adv" if adv else ""}">{T["col_adv"] if adv else T["col_base"]}'
+                                    f'</div><div class="col-sub">{T["sub_adv"] if adv else T["sub_base"]}</div>',
                                     unsafe_allow_html=True)
-                        st.metric("Notes in context", len(hits), help=f"retrieval{' + answer' if answer else ''}: "
-                                                                      f"{secs:.1f}s")
+                        st.metric(T["notes_in_ctx"], len(hits), help=f"{secs:.1f}s")
                         if answer:
                             with st.container(key=f"anscmp_{name}"):
                                 st.markdown(format_answer(answer), unsafe_allow_html=True)
                         if not hits:
-                            st.markdown('<div class="empty">Empty context → honest “no information”.</div>',
+                            st.markdown(f'<div class="empty">{T["empty_cmp"]}</div>',
                                         unsafe_allow_html=True)
                         render_compare_list(hits, grades, cands)
 
@@ -575,23 +598,21 @@ with tab_eval:
         vals = [r["scores"][key] for r in rows if bool(r["gold"]) == in_scope and key in r["scores"]]
         return sum(vals) / len(vals) if vals else 0.0
 
-    st.markdown('<div class="page-h">Did re-ranking help? Measured, not guessed.</div>'
-                '<div class="lede">68 labelled questions in English, Russian and Kazakh — simple, paraphrased, '
-                'multi-source and out-of-scope — run automatically through both pipelines.</div>',
+    st.markdown(f'<div class="page-h">{T["eval_h"]}</div><div class="lede">{T["eval_lede"]}</div>',
                 unsafe_allow_html=True)
     base, adv = load("baseline"), load("llm_rerank")
     if not base or not adv:
         st.info("Run `python -m eval.run_eval --strategy baseline` and `--strategy llm_rerank` first.")
     else:
-        k = st.select_slider("Context size (top_k)", options=list(base["runs"]), value="4")
+        k = st.select_slider(T["ctx_size"], options=list(base["runs"]), value="4", key="eval_k")
         b, a = base["runs"][k]["rows"], adv["runs"][k]["rows"]
         c1, c2, c3, c4 = st.columns(4)
         for col, title, key, scope in ((c1, "Context Precision", "precision", True),
-                                       (c2, "Out-of-scope rejection", "rejected", False),
+                                       (c2, T["m_oos"], "rejected", False),
                                        (c3, "Context Recall", "recall", True),
-                                       (c4, "Complete context", "complete", True)):
+                                       (c4, T["m_complete"], "complete", True)):
             bv, av = mean_of(b, key, scope), mean_of(a, key, scope)
-            col.metric(title, f"{av:.2f}", f"{(av / bv - 1) * 100:+.0f}% vs {bv:.2f}" if bv else "")
+            col.metric(title, f"{av:.2f}", f"{(av / bv - 1) * 100:+.0f}% · {T['vs']} {bv:.2f}" if bv else "")
         # acceptance check: relative gain of the primary metric with a paired-bootstrap 95% CI
         a_by_id = {r["id"]: r for r in a}
         pairs = [(r["scores"]["precision"], a_by_id[r["id"]]["scores"]["precision"])
@@ -603,32 +624,30 @@ with tab_eval:
             ok = lo >= 0.30
             st.markdown(
                 f'<div class="verdict{"" if ok else " warn"}"><span class="k">'
-                f'{"Acceptance criterion met · ≥ +30%" if ok else "Acceptance criterion · ≥ +30%"}</span>'
-                f'Context Precision at top_k={k}: <b>{gain:+.1%}</b>, 95% CI of the gain '
-                f'<b>{lo:+.1%} … {hi:+.1%}</b> (paired bootstrap)'
-                + (" — even the lower bound clears the threshold." if ok else
-                   " — the lower bound is below 30% at this context size; top_k=4 is the operating point.")
-                + ' Run-to-run fluctuation of the re-ranker (top_k=4, 3 runs): ±0.002.</div>', unsafe_allow_html=True)
-        st.caption("Test set: 58 in-scope questions (EN/RU/KZ; simple, paraphrased, multi-source) + "
-                   "10 out-of-scope questions. Primary metrics: Context Precision and OOS rejection.")
+                f'{T["acc_ok"] if ok else T["acc"]}</span>'
+                + T["acc_text"].format(k=k, gain=f"{gain:+.1%}", lo=f"{lo:+.1%}", hi=f"{hi:+.1%}",
+                                       tail=T["acc_tail_ok"] if ok else T["acc_tail_no"])
+                + '</div>', unsafe_allow_html=True)
+        st.caption(T["testset"])
 
-        groups = [("lang", "en", "English"), ("lang", "ru", "Russian"), ("lang", "kk", "Kazakh"),
-                  ("type", "simple", "Simple"), ("type", "paraphrase", "Paraphrased"), ("type", "multi", "Multi-source")]
+        groups = list(zip(["lang", "lang", "lang", "type", "type", "type"],
+                          ["en", "ru", "kk", "simple", "paraphrase", "multi"], T["conds"]))
+        sb, sa = T["sys_base"], T["sys_adv"]
         long = pd.DataFrame(
             [{"Condition": lab, "System": sys_name, "Precision": mean_of([r for r in rows if r[f] == v], "precision")}
              for f, v, lab in groups
-             for sys_name, rows in (("Baseline (Module 3)", b), ("Advanced (Module 4)", a))])
+             for sys_name, rows in ((sb, b), (sa, a))])
         st.write("")
-        label("Context Precision by condition")
+        label(T["chart_h"])
         chart = (
             alt.Chart(long)
             .mark_bar(height=13)
             .encode(
                 y=alt.Y("Condition:N", sort=[g[2] for g in groups], title=None),
-                yOffset=alt.YOffset("System:N", sort=["Baseline (Module 3)", "Advanced (Module 4)"]),
+                yOffset=alt.YOffset("System:N", sort=[sb, sa]),
                 x=alt.X("Precision:Q", scale=alt.Scale(domain=[0, 1]), title="Context Precision"),
-                color=alt.Color("System:N", sort=["Baseline (Module 3)", "Advanced (Module 4)"],
-                                scale=alt.Scale(domain=["Baseline (Module 3)", "Advanced (Module 4)"],
+                color=alt.Color("System:N", sort=[sb, sa],
+                                scale=alt.Scale(domain=[sb, sa],
                                                 range=["#CBC2B1", ACCENT]),
                                 legend=alt.Legend(orient="top", title=None, symbolType="square")),
                 tooltip=["Condition", "System", alt.Tooltip("Precision:Q", format=".2f")],
@@ -647,23 +666,22 @@ with tab_eval:
              "Baseline recall": [mean_of(base["runs"][x]["rows"], "recall") for x in base["runs"]],
              "Advanced recall": [mean_of(adv["runs"][x]["rows"], "recall") for x in base["runs"]]},
             index=[f"top_k={x}" for x in base["runs"]])
-        label("Precision and recall across context sizes")
+        label(T["table_h"])
         st.dataframe(trend.style.format("{:.3f}"), use_container_width=True)
 
         extra_l, extra_r = st.columns(2)
         for col, name in ((extra_l, "stability"), (extra_r, "answers")):
             f = RESULTS / f"{name}.md"
             if f.exists():
-                with col.expander("Run-to-run stability of the re-ranker" if name == "stability"
-                                  else "End-to-end answer quality (LLM-as-judge)"):
+                with col.expander(T["stability"] if name == "stability" else T["answers"]):
                     st.markdown(f.read_text(encoding="utf-8").split("\n", 1)[1])
 
         report = PROJECT_ROOT / "REPORT.md"
         if report.exists():
-            with st.expander("Full report (REPORT.md)"):
+            with st.expander(T["report"]):
                 st.markdown(report.read_text(encoding="utf-8"))
 
 # ---------------------------------------------------------------- footer
-st.markdown('<div class="footer"><span>Answers come only from the curated knowledge base.</span>'
+st.markdown(f'<div class="footer"><span>{T["footer"]}</span>'
             '<span>EPAM · GenAI for Software Development · Module 4 · Dariya Moldash</span></div>',
             unsafe_allow_html=True)

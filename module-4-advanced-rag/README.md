@@ -47,9 +47,14 @@ from irrelevant documents without losing recall (see the report).
 ## UI
 
 Editorial design: serif headlines (Source Serif 4), Inter body text, IBM Plex Mono for metadata, a cream
-"steppe" palette with a terracotta accent, thin rules instead of shadows, and an original SVG illustration of the
-Tian Shan above Charyn Canyon. No sidebar: navigation (Ask · Compare pipelines · Evaluation), an EN/RU/KZ switch
-for the suggested questions, and a Settings menu sit in the header.
+"steppe" palette with a terracotta accent, thin rules instead of shadows. No sidebar: navigation (Ask · Compare pipelines · Evaluation), an
+**EN/RU/KZ switch that translates the whole interface** (strings in `ui_text.py`; the assistant itself always answers
+in the language of the question), and a Settings menu sit in the header.
+
+**Photos.** 30 of the 31 places have a photo from Wikimedia Commons in `assets/photos/` (shown in the source tiles
+and the header, each with its author and licence; full list in [`assets/photos/CREDITS.md`](assets/photos/CREDITS.md)).
+Places without a freely licensed photo fall back to a coloured tile. The photos are UI only: they are not part of
+the knowledge base, retrieval or evaluation.
 
 * **Ask**: the answer is typeset like an article — serif headings, numbered steps, `[n]` citations as small
   superscripts — followed by source tiles. The **In the context** panel on the right shows, for the latest answer,
