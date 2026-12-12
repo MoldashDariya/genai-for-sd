@@ -78,9 +78,12 @@ class RagPipeline:
         return self.retriever(question, top_k=top_k, where=where)
 
     def answer(self, question: str, history: Optional[List[Dict[str, str]]] = None,
-               top_k: int = settings.top_k, where: Optional[Dict] = None) -> RagAnswer:
+               top_k: int = settings.top_k, where: Optional[Dict] = None,
+               hits: Optional[List[SearchHit]] = None) -> RagAnswer:
+        """`hits` lets a caller (the UI) run retrieval first to show progress, then reuse its result."""
         started = time.time()
-        hits = self.retrieve(question, top_k=top_k, where=where)
+        if hits is None:
+            hits = self.retrieve(question, top_k=top_k, where=where)
         context = format_context(hits) if hits else "(no relevant documents found)"
         # 3. original user input + retrieved documents in ONE context window
         messages = [{"role": "system", "content": SYSTEM_PROMPT}]

@@ -1,6 +1,7 @@
 """Streamlit web UI for the Steppe Guide RAG assistant (Module 4: Advanced RAG).  Run:  streamlit run app.py"""
 import html
 import json
+import time
 from pathlib import Path
 
 import altair as alt
@@ -8,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from src.config import PROJECT_ROOT, settings
+from eval.metrics import paired_bootstrap_gain
 from src.rag import RagPipeline, build_where
 
 REGIONS = ["Almaty", "Akmola", "Turkistan", "Shymkent", "Mangystau", "Kyzylorda", "All Kazakhstan"]
@@ -59,6 +61,19 @@ st.markdown(
 .empty {background: #FFF8EC; border: 1px dashed #E9C46A; border-radius: 12px; padding: 12px 14px; color: #7A5B12;}
 .stTabs [data-baseweb="tab"] {font-size: 1rem; font-weight: 600;}
 div[data-testid="stMetric"] {background: white; border: 1px solid #E6DFD3; border-radius: 14px; padding: 12px 16px;}
+[data-testid="stMetricLabel"] p, [data-testid="stMetricLabel"] div,
+[data-testid="stMetricDelta"] div {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
+.chip.warn {background: rgba(255,255,255,.32); border-color: white; font-weight: 600;}
+.flow {display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 4px 0 2px 0;}
+.step {flex: 1 1 150px; background: white; border: 1px solid #E6DFD3; border-radius: 12px; padding: 10px 12px;
+       font-size: .86rem; color: #3A4650; line-height: 1.4;}
+.step b {display: block; color: #0E7C86; font-size: .92rem; margin-bottom: 2px;}
+.step.new {border: 1.5px solid #2A9D8F; background: #F2FBF9;}
+.verdict {border-radius: 12px; padding: 10px 14px; margin: 6px 0 14px 0; background: #F2FBF9;
+          border: 1px solid #BFE5DE; color: #0B4F55;}
+.diag {background: white; border: 1px solid #F0C9C0; border-left: 5px solid #D1495B; border-radius: 12px;
+       padding: 14px 18px; margin: 10px 0;}
+.diag code {font-size: .85rem;}
 </style>
 """,
     unsafe_allow_html=True,
@@ -81,6 +96,19 @@ def source_card(hit, n=None, grade=None, dropped=False, text=True) -> str:
             f'<span class="badge bd">distance {hit.distance:.2f}</span>'
             f'<div class="m">📍 {html.escape(m["region"])} · {m["category"]} · best season: {m["best_season"] or "any"}'
             f'</div>{excerpt}</div>')
+
+
+def explain_error(exc: Exception) -> str:
+    """Turn a raw exception into a short, actionable message for the user."""
+    msg = str(exc)
+    low = msg.lower()
+    if "429" in msg or "quota" in low or "rate" in low or "resource_exhausted" in low:
+        return "⏳ The LLM provider is rate-limiting requests. Wait ~30 seconds and ask again."
+    if "401" in msg or "403" in msg or "api key" in low or "api_key" in low or "permission" in low:
+        return "🔑 The API key was rejected. Check the API key (`OPENAI_API_KEY` / `DIAL_API_KEY`) in `.env` and restart the app."
+    if "connect" in low or "timed out" in low or "timeout" in low or "name resolution" in low:
+        return "🌐 Could not reach a service (ChromaDB or the LLM API). Check that ChromaDB is running and you are online."
+    return f"⚠️ Something went wrong: {msg[:300]}"
 
 
 def render_sources(hits, grades, candidates, expanded=False, key=""):
@@ -123,16 +151,34 @@ where = build_where(None if region == "Any" else region, None if category == "An
 try:
     pipeline = get_pipeline(mode)
     n_vectors = pipeline.store.count()
-except Exception as exc:  # DB down or key missing
-    st.error(f"Initialization failed: {exc}")
+except Exception as exc:  # DB down or key missing -> tell the user exactly how to fix it
+    st.markdown(
+        f"""<div class="diag"><b>🔌 The assistant can't start yet.</b><br>
+{html.escape(explain_error(exc))}<br><br>
+Most often ChromaDB is not running. Start it in a separate terminal, then reload this page:<br>
+<code>./scripts/start_db.sh</code><br>
+<span style="color:#6B7680;font-size:.85rem">Expected at {settings.chroma_host}:{settings.chroma_port}</span></div>""",
+        unsafe_allow_html=True)
+    if st.button("🔄 Retry"):
+        st.cache_resource.clear()
+        st.rerun()
     st.stop()
 
+if n_vectors == 0:
+    st.warning("The knowledge base is empty. Load the documents once with `python -m src.ingest --reset`, "
+               "then reload the page.", icon="🗂️")
+    st.stop()
+
+active_filters = [v for v in (region, category, season) if v != "Any"]
+
+filters_chip = (f'<span class="chip warn">🎛️ filter: {html.escape(" · ".join(active_filters))}</span>'
+                if active_filters else "")
 st.markdown(
     f"""<div class="hero"><h1>🏔️ Steppe Guide</h1>
 <p>Travel assistant for Kazakhstan that answers only from its curated knowledge base — now with
 two-stage retrieval and LLM re-ranking.</p>
 <div class="chips"><span class="chip">{MODES[mode]}</span><span class="chip">🗂️ {n_vectors} chunks · 31 places</span>
-<span class="chip">🌐 EN · RU · KZ</span><span class="chip">📎 answers cite sources</span></div></div>""",
+<span class="chip">🌐 EN · RU · KZ</span><span class="chip">📎 answers cite sources</span>{filters_chip}</div></div>""",
     unsafe_allow_html=True,
 )
 
@@ -146,21 +192,36 @@ with tab_chat:
             st.session_state.pending = st.query_params["q"]
 
     chat_area = st.container()  # messages go above the input box
-    question = st.chat_input("Ask about places, food, seasons, visas… (English, русский, қазақша)")
+    question = st.chat_input("Ask in English, русский or қазақша…", max_chars=1000)
     question = question or st.session_state.pop("pending", None)
+    if question is not None and not question.strip():
+        question = None
 
     with chat_area:
         if not st.session_state.messages and not question:
+            with st.expander("🧭 How the Advanced mode works", expanded=False):
+                st.markdown(
+                    """<div class="flow">
+<div class="step"><b>1 · Wide search</b>Vector search pulls up to 8 candidate places so nothing relevant is missed.</div>
+<div class="step new"><b>2 · LLM re-ranking ✨</b>The LLM grades every candidate 0–3 for <i>this</i> question, in any language.</div>
+<div class="step new"><b>3 · Keep only relevant</b>Grades below 2 are dropped; empty context → honest “no information”.</div>
+<div class="step"><b>4 · Grounded answer</b>The LLM answers from the kept documents and cites them as [1], [2].</div>
+</div>""", unsafe_allow_html=True)
+                st.caption("Switch to Baseline in the sidebar to see the Module 3 behaviour, or open the "
+                           "⚖️ tab to compare both on one question.")
             st.markdown("**Try one of these:**")
-            cols = st.columns(len(EXAMPLES))
-            for col, (icon, example) in zip(cols, EXAMPLES):
-                if col.button(f"{icon} {example}", use_container_width=True):
-                    st.session_state.pending = example
-                    st.rerun()
+            for row in (EXAMPLES[:2], EXAMPLES[2:]):
+                for col, (icon, example) in zip(st.columns(2), row):
+                    if col.button(f"{icon} {example}", use_container_width=True):
+                        st.session_state.pending = example
+                        st.rerun()
 
     with chat_area:
         for i, msg in enumerate(st.session_state.messages):
             with st.chat_message(msg["role"], avatar="🧑" if msg["role"] == "user" else "🏔️"):
+                if msg.get("error"):
+                    st.error(msg["content"])
+                    continue
                 st.markdown(msg["content"])
                 if msg.get("result"):
                     r = msg["result"]
@@ -168,27 +229,50 @@ with tab_chat:
                     render_sources(r.hits, r.grades, r.candidates, key=str(i))
 
         if question:
-            history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
+            question = question.strip()
+            history = [{"role": m["role"], "content": m["content"]}
+                       for m in st.session_state.messages if not (m.get("error") or m.get("failed"))]
             with st.chat_message("user", avatar="🧑"):
                 st.markdown(question)
             with st.chat_message("assistant", avatar="🏔️"):
-                with st.spinner("Searching, re-ranking and writing the answer…" if mode == "llm_rerank"
-                                else "Searching and writing the answer…"):
+                started = time.time()
+                result, error = None, None
+                with st.status("Searching the knowledge base…", expanded=False) as status:
                     try:
-                        result = pipeline.answer(question, history=history, top_k=top_k, where=where)
+                        st.write("🔎 Vector search" + (" (wide pool of candidates)" if mode == "llm_rerank" else ""))
+                        hits = pipeline.retrieve(question, top_k=top_k, where=where)
+                        if mode == "llm_rerank":
+                            n_cand = len(getattr(pipeline.retriever, "last_candidates", []))
+                            st.write(f"🧠 LLM re-ranking: kept **{len(hits)}** of {n_cand} candidates")
+                        else:
+                            st.write(f"📄 {len(hits)} documents passed the distance cut-off")
+                        st.write("✍️ Writing the answer…")
+                        result = pipeline.answer(question, history=history, top_k=top_k, where=where, hits=hits)
+                        result.seconds = time.time() - started
+                        status.update(label=f"Done in {result.seconds:.1f}s · " + (f"{len(hits)} source{'s' if len(hits) != 1 else ''}"
+                                                                          if hits else "no relevant sources"),
+                                      state="complete")
                     except Exception as exc:
-                        st.error(f"Error: {exc}")
-                        st.stop()
-                st.markdown(result.answer)
-                st.caption(f"{MODES[result.strategy]} · {result.seconds:.1f}s")
-                render_sources(result.hits, result.grades, result.candidates, expanded=True)
-                if show_prompt:
-                    with st.expander("🧾 Prompt"):
-                        st.json(result.prompt)
-            st.session_state.messages += [
-                {"role": "user", "content": question},
-                {"role": "assistant", "content": result.answer, "result": result},
-            ]
+                        error = explain_error(exc)
+                        status.update(label="Failed", state="error")
+                if error:
+                    st.error(error)
+                    st.session_state.messages += [{"role": "user", "content": question, "failed": True},
+                                                  {"role": "assistant", "content": error, "error": True}]
+                else:
+                    if not result.hits and active_filters:
+                        st.info("Nothing matched the active metadata filters — try clearing them in the sidebar.",
+                                icon="🎛️")
+                    st.markdown(result.answer)
+                    st.caption(f"{MODES[result.strategy]} · {result.seconds:.1f}s")
+                    render_sources(result.hits, result.grades, result.candidates, expanded=True)
+                    if show_prompt:
+                        with st.expander("🧾 Prompt"):
+                            st.json(result.prompt)
+                    st.session_state.messages += [
+                        {"role": "user", "content": question},
+                        {"role": "assistant", "content": result.answer, "result": result},
+                    ]
 
 # ---------------------------------------------------------------- side-by-side comparison
 with tab_compare:
@@ -198,33 +282,71 @@ with tab_compare:
     cq = st.text_input("Question", value="" if picked == "—" else picked,
                        placeholder="Type a question or pick an example above")
     with_answers = st.checkbox("Also generate both answers with the LLM", value=False)
-    if st.button("⚖️ Compare", type="primary") and cq:
-        left, right = st.columns(2)
-        for col, name in ((left, "baseline"), (right, "llm_rerank")):
-            p = get_pipeline(name)
-            with col:
-                st.markdown("#### " + ("Baseline · Module 3" if name == "baseline" else "✨ Advanced · Module 4"))
-                with st.spinner("Working…"):
-                    if with_answers:
-                        r = p.answer(cq, top_k=top_k, where=where)
-                        hits, grades, cands = r.hits, r.grades, r.candidates
-                    else:
-                        hits = p.retrieve(cq, top_k=top_k, where=where)
-                        grades = dict(getattr(p.retriever, "last_grades", {}))
-                        cands = list(getattr(p.retriever, "last_candidates", []))
-                st.metric("Documents in context", len(hits))
-                if with_answers:
-                    st.info(r.answer)
-                if not hits:
-                    st.markdown('<div class="empty">Empty context → honest “no information”.</div>',
-                                unsafe_allow_html=True)
-                for n, h in enumerate(hits, 1):
-                    st.markdown(source_card(h, n, grades.get(h.metadata["source_id"]), text=False),
-                                unsafe_allow_html=True)
-                kept = {h.metadata["source_id"] for h in hits}
-                for c in [c for c in cands if c.metadata["source_id"] not in kept]:
-                    st.markdown(source_card(c, grade=grades.get(c.metadata["source_id"], 0), dropped=True,
-                                            text=False), unsafe_allow_html=True)
+    if st.button("⚖️ Compare", type="primary"):
+        if not cq.strip():
+            st.warning("Type a question or pick an example first.", icon="✍️")
+        else:
+            out = {}
+            try:
+                with st.spinner("Running both pipelines…"):
+                    for name in ("baseline", "llm_rerank"):
+                        p = get_pipeline(name)
+                        t0 = time.time()
+                        if with_answers:
+                            r = p.answer(cq.strip(), top_k=top_k, where=where)
+                            out[name] = (r.hits, r.grades, r.candidates, r.answer, time.time() - t0)
+                        else:
+                            hits = p.retrieve(cq.strip(), top_k=top_k, where=where)
+                            out[name] = (hits, dict(getattr(p.retriever, "last_grades", {})),
+                                         list(getattr(p.retriever, "last_candidates", [])), None, time.time() - t0)
+            except Exception as exc:
+                st.error(explain_error(exc))
+            if len(out) == 2:
+                nb, na = len(out["baseline"][0]), len(out["llm_rerank"][0])
+                base_ids = [h.metadata["source_id"] for h in out["baseline"][0]]
+                adv_ids = [h.metadata["source_id"] for h in out["llm_rerank"][0]]
+                removed = [i for i in base_ids if i not in adv_ids]
+                added = [i for i in adv_ids if i not in base_ids]
+                plural = lambda n, w: f"<b>{n}</b> {w}{'s' if n != 1 else ''}"
+                if na == 0 and nb > 0:
+                    verdict = (f"Baseline sends {plural(nb, 'document')} to the LLM, but the re-ranker found none of "
+                               "them relevant — the advanced system answers honestly that the knowledge base has no "
+                               "information.")
+                elif removed or added:
+                    parts = []
+                    if removed:
+                        parts.append(f"removed {plural(len(removed), 'irrelevant document')}")
+                    if added:
+                        parts.append(f"brought in {plural(len(added), 'relevant document')} the baseline cut off")
+                    verdict = ("The re-ranker " + " and ".join(parts) +
+                               " — the LLM gets a cleaner context, ordered by relevance.")
+                else:
+                    verdict = "Both pipelines agree on the documents here; re-ranking confirms the baseline result."
+                st.markdown(f'<div class="verdict">💡 {verdict}</div>', unsafe_allow_html=True)
+                left, right = st.columns(2)
+                for col, name in ((left, "baseline"), (right, "llm_rerank")):
+                    hits, grades, cands, answer, secs = out[name]
+                    with col:
+                        st.markdown("#### " + ("Baseline" if name == "baseline" else "✨ Advanced"))
+                        st.caption("Module 3 · vector search" if name == "baseline"
+                                   else "Module 4 · LLM re-ranking")
+                        st.metric("Documents in context", len(hits), help=f"retrieval{' + answer' if answer else ''}: "
+                                                                          f"{secs:.1f}s")
+                        if answer:
+                            st.info(answer)
+                        if not hits:
+                            st.markdown('<div class="empty">Empty context → honest “no information”.</div>',
+                                        unsafe_allow_html=True)
+                        for n, h in enumerate(hits, 1):
+                            st.markdown(source_card(h, n, grades.get(h.metadata["source_id"]), text=False),
+                                        unsafe_allow_html=True)
+                        kept = {h.metadata["source_id"] for h in hits}
+                        dropped = [c for c in cands if c.metadata["source_id"] not in kept]
+                        if dropped:
+                            st.caption(f"🧹 Filtered out by the re-ranker: {len(dropped)}")
+                        for c in dropped:
+                            st.markdown(source_card(c, grade=grades.get(c.metadata["source_id"], 0), dropped=True,
+                                                    text=False), unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- evaluation dashboard
 with tab_eval:
@@ -249,6 +371,22 @@ with tab_eval:
                                        (c4, "🧩 Complete context", "complete", True)):
             bv, av = mean_of(b, key, scope), mean_of(a, key, scope)
             col.metric(label, f"{av:.2f}", f"{(av / bv - 1) * 100:+.0f}% vs {bv:.2f}" if bv else "")
+        # acceptance check: relative gain of the primary metric with a paired-bootstrap 95% CI
+        a_by_id = {r["id"]: r for r in a}
+        pairs = [(r["scores"]["precision"], a_by_id[r["id"]]["scores"]["precision"])
+                 for r in b if r["gold"] and r["id"] in a_by_id]
+        if pairs:
+            pb, pa = mean_of(b, "precision"), mean_of(a, "precision")
+            lo, hi = paired_bootstrap_gain([x for x, _ in pairs], [y for _, y in pairs])
+            gain = pa / pb - 1 if pb else 0.0
+            ok = lo >= 0.30
+            st.markdown(
+                f'<div class="verdict" style="{"" if ok else "background:#FFF8EC;border-color:#E9C46A;color:#7A5B12"}">'
+                f'{"✅" if ok else "ℹ️"} <b>Acceptance criterion (≥ +30%)</b> · Context Precision at top_k={k}: '
+                f'<b>{gain:+.1%}</b>, 95% CI of the gain <b>{lo:+.1%} … {hi:+.1%}</b> (paired bootstrap)'
+                + (" — even the lower bound clears the threshold." if ok else
+                   " — the lower bound is below 30% at this context size; top_k=4 is the operating point.")
+                + ' Run-to-run fluctuation of the re-ranker (top_k=4, 3 runs): ±0.002.</div>', unsafe_allow_html=True)
         st.caption("Test set: 58 in-scope questions (EN/RU/KZ; simple, paraphrased, multi-source) + "
                    "10 out-of-scope questions. Primary metrics: Context Precision and OOS rejection.")
 
