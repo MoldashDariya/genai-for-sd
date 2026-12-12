@@ -46,23 +46,24 @@ from irrelevant documents without losing recall (see the report).
 
 ## UI
 
-Editorial design: uppercase Manrope headlines, Inter body text, thin rules instead of shadows, a steppe
-palette (sand, ochre, terracotta accent) and an original SVG illustration of the Tian Shan and Charyn Canyon.
+Editorial design: serif headlines (Source Serif 4), Inter body text, IBM Plex Mono for metadata, a cream
+"steppe" palette with a terracotta accent, thin rules instead of shadows, and an original SVG illustration of the
+Tian Shan above Charyn Canyon. No sidebar: navigation (Ask · Compare pipelines · Evaluation), an EN/RU/KZ switch
+for the suggested questions, and a Settings menu sit in the header.
 
-* **Chat**: answers with citations. A live status line shows each stage (vector search → LLM
-  re-ranking "kept N of M candidates" → answer). Every source is shown as a card with its LLM relevance
-  grade and vector distance. The documents the re-ranker *filtered out* are listed too, so you can see why.
-  A "How the Advanced mode works" panel explains the pipeline. Shareable links: `?q=your+question`.
-* **Baseline vs Advanced**: the same question goes through both pipelines side by side
-  (optionally with both LLM answers). A one-line verdict says what the re-ranker changed
-  (noise removed, relevant documents brought in, or an honest empty context).
-* **Evaluation**: metric cards with the gain over the baseline, an **acceptance-criterion banner**
-  (gain of Context Precision with its paired-bootstrap 95% CI vs the +30% threshold), precision by
-  language and question type, the precision/recall table for top_k 2/4/6, and the full report.
-* Sidebar: switch between the Module 3 and Module 4 retrieval, top-k, metadata filters (region,
-  category, season; active filters are shown in the header), and a prompt viewer.
-* Failure handling: if ChromaDB is down, the key is rejected or the provider rate-limits, the UI shows
-  what happened and how to fix it (with a Retry button) instead of a stack trace; the chat history is kept.
+* **Ask**: the answer is typeset like an article — serif headings, numbered steps, `[n]` citations as small
+  superscripts — followed by source tiles. The **In the context** panel on the right shows, for the latest answer,
+  every candidate found by vector search with its LLM grade (0–3), kept or ~~dropped~~, plus the exact prompt sent
+  to the LLM. A status line shows each stage while the answer is produced. Shareable links: `?q=your+question`.
+* **Compare pipelines**: the same question goes through both pipelines side by side (optionally with both LLM
+  answers). A one-line verdict says what the re-ranker changed (noise removed, relevant notes brought in, or an
+  honest empty context).
+* **Evaluation**: metric cards with the gain over the baseline, an **acceptance-criterion banner** (gain of Context
+  Precision with its paired-bootstrap 95% CI vs the +30% threshold), precision by language and question type,
+  the precision/recall table for top_k 2/4/6, stability, answer quality and the full report.
+* **Settings**: Module 3 / Module 4 retrieval, top-k, metadata filters (region, category, season), clear chat.
+* Failure handling: if ChromaDB is down, the key is rejected or the provider rate-limits, the UI says what happened
+  and how to fix it (with a Retry button) instead of a stack trace; the conversation is kept.
 
 ## How to run
 
