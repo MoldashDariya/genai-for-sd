@@ -2,7 +2,6 @@
 import html
 import json
 import time
-from pathlib import Path
 
 import altair as alt
 import pandas as pd
@@ -16,10 +15,10 @@ REGIONS = ["Almaty", "Akmola", "Turkistan", "Shymkent", "Mangystau", "Kyzylorda"
 CATEGORIES = ["city", "sight", "nature", "history", "food", "culture", "practical"]
 SEASONS = ["spring", "summer", "autumn", "winter"]
 EXAMPLES = [
-    ("🏜️", "Plan a 2-day trip from Almaty to see canyons and mountain lakes"),
-    ("🍲", "Что попробовать из национальной кухни и где купить еду на сувениры?"),
-    ("🏊", "Can I swim in Big Almaty Lake?"),
-    ("❄️", "What should I see in Astana in winter?"),
+    ("Itinerary", "Plan a 2-day trip from Almaty to see canyons and mountain lakes"),
+    ("Food · RU", "Что попробовать из национальной кухни и где купить еду на сувениры?"),
+    ("Rules", "Can I swim in Big Almaty Lake?"),
+    ("Seasons", "What should I see in Astana in winter?"),
 ]
 COMPARE_EXAMPLES = [
     "Can I swim in Big Almaty Lake?",
@@ -28,56 +27,175 @@ COMPARE_EXAMPLES = [
     "Үлкен Алматы көлінде шомылуға бола ма?",
     "Plan a 2-day trip from Almaty to see canyons and mountain lakes.",
 ]
-MODES = {"llm_rerank": "✨ Advanced — LLM re-ranking (Module 4)", "baseline": "Baseline — vector search (Module 3)"}
+MODES = {"llm_rerank": "Advanced — LLM re-ranking (Module 4)", "baseline": "Baseline — vector search (Module 3)"}
+SHORT = {"llm_rerank": "Advanced · LLM re-ranking", "baseline": "Baseline · vector search"}
 RESULTS = PROJECT_ROOT / "eval" / "results"
 
-st.set_page_config(page_title="Steppe Guide · Advanced RAG", page_icon="🏔️", layout="wide")
+INK, MUTED, LINE, SAND, ACCENT, OCHRE = "#141414", "#6F6A62", "#E4DED3", "#F5F1EA", "#B4532A", "#C9A227"
+USER_AVATAR, BOT_AVATAR = ":material/person:", ":material/landscape:"
+
+st.set_page_config(page_title="Steppe Guide · Advanced RAG", page_icon=":material/landscape:", layout="wide")
 
 st.markdown(
-    """
+    f"""
 <style>
-.block-container {padding-top: 3rem; max-width: 1200px;}
-[data-testid="stChatMessage"] h1, [data-testid="stChatMessage"] h2 {font-size: 1.25rem; margin-top: .6rem;}
-[data-testid="stChatMessage"] h3, [data-testid="stChatMessage"] h4 {font-size: 1.08rem; margin-top: .5rem;}
-.hero {background: linear-gradient(120deg, #0E7C86 0%, #2A9D8F 45%, #E9C46A 100%);
-       border-radius: 18px; padding: 26px 30px; color: white; margin-bottom: 18px;
-       box-shadow: 0 8px 24px rgba(14,124,134,.18);}
-.hero h1 {color: white; margin: 0; font-size: 2.1rem; letter-spacing: -.5px;}
-.hero p {margin: 6px 0 0 0; opacity: .95; font-size: 1.02rem;}
-.chips {margin-top: 12px;}
-.chip {display: inline-block; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35);
-       border-radius: 999px; padding: 3px 12px; margin: 0 6px 6px 0; font-size: .82rem;}
-.src {background: white; border: 1px solid #E6DFD3; border-left: 5px solid #2A9D8F; border-radius: 12px;
-      padding: 10px 14px; margin: 8px 0; box-shadow: 0 1px 3px rgba(0,0,0,.04);}
-.src.g2 {border-left-color: #E9C46A;}
-.src.drop {border-left-color: #C9C2B6; opacity: .62;}
-.src .t {font-weight: 650; color: #1F2A33;}
-.src .m {color: #6B7680; font-size: .82rem;}
-.src .x {color: #3A4650; font-size: .88rem; margin-top: 6px; line-height: 1.45;}
-.badge {display: inline-block; border-radius: 6px; padding: 1px 8px; font-size: .75rem; font-weight: 600;
-        margin-left: 6px; vertical-align: middle;}
-.b3 {background: #D8F3EE; color: #0B6169;} .b2 {background: #FBF0D2; color: #8A6410;}
-.b1, .b0 {background: #EFEBE4; color: #7A7268;} .bd {background: #E8F0F7; color: #355C7D;}
-.empty {background: #FFF8EC; border: 1px dashed #E9C46A; border-radius: 12px; padding: 12px 14px; color: #7A5B12;}
-.stTabs [data-baseweb="tab"] {font-size: 1rem; font-weight: 600;}
-div[data-testid="stMetric"] {background: white; border: 1px solid #E6DFD3; border-radius: 14px; padding: 12px 16px;}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+html, body, [class*="css"], .stMarkdown, .stText, button, input, textarea, select {{
+  font-family: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;}}
+h1, h2, h3, h4, h5, .display, .wordmark {{font-family: 'Manrope', 'Inter', sans-serif !important;}}
+.block-container {{padding-top: 2.2rem; max-width: 1180px;}}
+[data-testid="stHeader"] {{background: transparent;}}
+
+/* ---- top bar */
+.topbar {{display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid {INK};
+          padding: 0 0 12px 0; margin-bottom: 34px;}}
+.wordmark {{font-size: 1.35rem; font-weight: 600; letter-spacing: .02em; color: {INK};}}
+.topbar .meta {{font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: {MUTED};}}
+
+/* ---- hero */
+.display {{font-weight: 500; text-transform: uppercase; color: {INK}; line-height: .98; letter-spacing: -.02em;
+           font-size: clamp(2.2rem, 5.6vw, 4.4rem); margin: 0;}}
+.display .l2 {{display: block; text-align: right;}}
+.hero-row {{display: flex; flex-wrap: wrap; gap: 28px; justify-content: space-between; align-items: flex-end;
+            margin: 26px 0 26px 0;}}
+.hero-row p {{max-width: 440px; color: #3B3833; font-size: 1rem; line-height: 1.5; margin: 0;}}
+.facts {{display: grid; grid-template-columns: auto auto; gap: 4px 22px; font-size: .78rem;}}
+.facts span:nth-child(odd) {{color: {MUTED}; text-transform: uppercase; letter-spacing: .12em;}}
+.facts span:nth-child(even) {{color: {INK}; font-weight: 500;}}
+.facts .on {{color: {ACCENT} !important;}}
+.landscape {{display: block; width: 100%; height: clamp(150px, 22vw, 260px); margin-bottom: 6px;}}
+.figcap {{font-size: .72rem; color: {MUTED}; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 30px;}}
+
+/* ---- section labels */
+.label {{font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: {INK}; margin: 6px 0 10px 0;}}
+.label:before {{content: ""; display: inline-block; width: 7px; height: 7px; background: {INK}; margin-right: 8px;
+                vertical-align: 1px;}}
+.lede {{color: #3B3833; font-size: .98rem; max-width: 640px; margin-bottom: 14px;}}
+
+/* ---- tabs */
+.stTabs [data-baseweb="tab-list"] {{gap: 28px; border-bottom: 1px solid {LINE};}}
+.stTabs [data-baseweb="tab"] {{font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+                               padding: 10px 0;}}
+.stTabs [data-baseweb="tab-highlight"] {{background: {INK}; height: 2px;}}
+
+/* ---- buttons, inputs: square, editorial */
+.stButton button, .stFormSubmitButton button {{border-radius: 0; border: 1px solid {INK}; font-weight: 500;
+  letter-spacing: .01em; transition: background .15s, color .15s;}}
+.stButton button[kind="primary"] {{background: {INK}; color: #fff; padding: 0 22px;}}
+.stButton button[kind="primary"]:hover {{background: {ACCENT}; border-color: {ACCENT};}}
+.stButton button[kind="secondary"]:hover {{background: {INK}; color: #fff; border-color: {INK};}}
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"],
+[data-testid="stChatInput"] > div, [data-testid="stChatInput"] textarea {{border-radius: 0 !important;}}
+[data-testid="stChatInput"] > div {{border: 1px solid {INK} !important; background: #fff !important;}}
+[data-testid="stExpander"] details {{border-radius: 0; border: 1px solid {LINE};}}
+[data-testid="stExpander"] summary p {{font-size: .86rem; font-weight: 500;}}
+div[data-testid="stStatusWidget"], [data-testid="stStatus"] details {{border-radius: 0;}}
+
+/* example prompts: rows with an arrow, like editorial article teasers */
+[class*="st-key-ex"] button {{justify-content: flex-start; text-align: left; min-height: 96px; border-color: {LINE};
+  background: #fff; padding: 12px 16px;}}
+[class*="st-key-ex"] button p {{font-size: .93rem; line-height: 1.35;}}
+[class*="st-key-ex"] button:after {{content: "→"; margin-left: auto; padding-left: 14px; font-size: 1.1rem;}}
+[class*="st-key-ex"] button:hover {{border-color: {INK};}}
+
+/* ---- chat */
+[data-testid="stChatMessage"] {{background: transparent; border-bottom: 1px solid {LINE}; border-radius: 0;
+                                padding: 18px 0;}}
+[data-testid="stChatMessage"] h1, [data-testid="stChatMessage"] h2 {{font-size: 1.2rem; margin-top: .6rem;}}
+[data-testid="stChatMessage"] h3, [data-testid="stChatMessage"] h4 {{font-size: 1.04rem; margin-top: .5rem;}}
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"],
+[data-testid="stChatMessageAvatarCustom"] {{border-radius: 0; background: {INK}; color: #fff;}}
+[data-testid^="stChatMessageAvatar"] * {{color: #fff !important; fill: #fff !important;}}
+
+/* ---- source cards: thin rules, no shadows */
+.src {{border-top: 1px solid {LINE}; padding: 12px 0 12px 0;}}
+.src .t {{font-family: 'Manrope', sans-serif; font-weight: 600; color: {INK}; font-size: .98rem;}}
+.src .m {{color: {MUTED}; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; margin-top: 3px;}}
+.src .x {{color: #3B3833; font-size: .88rem; margin-top: 7px; line-height: 1.5;}}
+.src.drop .t {{color: #9A948A; font-weight: 500;}}
+.tag {{display: inline-block; font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; margin-left: 10px;
+       vertical-align: 2px; color: {MUTED};}}
+.tag:before {{content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; background: currentColor;}}
+.tag.r3 {{color: {ACCENT};}} .tag.r2 {{color: {OCHRE};}} .tag.r1, .tag.r0 {{color: #B3ADA3;}}
+.tag.d {{color: {MUTED};}} .tag.d:before {{display: none;}}
+.dropped-h {{font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: {MUTED};
+             margin: 16px 0 2px 0;}}
+.empty {{border-left: 3px solid {OCHRE}; background: {SAND}; padding: 12px 16px; color: #5A4A1E; font-size: .9rem;}}
+
+/* ---- callouts */
+.verdict {{border-left: 3px solid {ACCENT}; background: {SAND}; padding: 14px 18px; margin: 10px 0 22px 0;
+           color: {INK}; font-size: .93rem; line-height: 1.5;}}
+.verdict.warn {{border-left-color: {OCHRE};}}
+.verdict .k {{font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: {ACCENT}; display: block;
+              margin-bottom: 4px; font-weight: 600;}}
+.verdict.warn .k {{color: #8A6A10;}}
+.diag {{border: 1px solid {INK}; padding: 22px 26px; margin: 10px 0;}}
+.diag h3 {{margin: 0 0 8px 0; text-transform: uppercase; font-weight: 500; letter-spacing: -.01em;}}
+.diag code {{font-size: .85rem;}}
+
+/* ---- how it works */
+.flow {{display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid {INK};}}
+.step {{padding: 14px 16px 6px 0; font-size: .86rem; color: #3B3833; line-height: 1.45;}}
+.step .n {{font-family: 'Manrope', sans-serif; font-size: 1.9rem; font-weight: 500; color: {INK}; display: block;
+           line-height: 1;}}
+.step b {{display: block; color: {INK}; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+          margin: 8px 0 4px 0;}}
+.step.new .n {{color: {ACCENT};}}
+
+/* ---- metrics */
+div[data-testid="stMetric"] {{border: 1px solid {LINE}; border-radius: 0; padding: 14px 16px; background: #fff;}}
+[data-testid="stMetricLabel"] p {{font-size: .72rem !important; letter-spacing: .12em; text-transform: uppercase;
+                                  color: {MUTED};}}
+[data-testid="stMetricValue"] {{font-family: 'Manrope', sans-serif; font-weight: 500;}}
 [data-testid="stMetricLabel"] p, [data-testid="stMetricLabel"] div,
-[data-testid="stMetricDelta"] div {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
-.chip.warn {background: rgba(255,255,255,.32); border-color: white; font-weight: 600;}
-.flow {display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 4px 0 2px 0;}
-.step {flex: 1 1 150px; background: white; border: 1px solid #E6DFD3; border-radius: 12px; padding: 10px 12px;
-       font-size: .86rem; color: #3A4650; line-height: 1.4;}
-.step b {display: block; color: #0E7C86; font-size: .92rem; margin-bottom: 2px;}
-.step.new {border: 1.5px solid #2A9D8F; background: #F2FBF9;}
-.verdict {border-radius: 12px; padding: 10px 14px; margin: 6px 0 14px 0; background: #F2FBF9;
-          border: 1px solid #BFE5DE; color: #0B4F55;}
-.diag {background: white; border: 1px solid #F0C9C0; border-left: 5px solid #D1495B; border-radius: 12px;
-       padding: 14px 18px; margin: 10px 0;}
-.diag code {font-size: .85rem;}
+[data-testid="stMetricDelta"] div {{white-space: normal !important; overflow: visible !important;
+                                    text-overflow: clip !important;}}
+.col-h {{font-family: 'Manrope', sans-serif; font-size: 1.5rem; font-weight: 500; text-transform: uppercase;
+         margin: 0; letter-spacing: -.01em;}}
+.col-h.adv {{color: {ACCENT};}}
+.col-sub {{font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: {MUTED}; margin-bottom: 10px;}}
+
+/* ---- sidebar */
+section[data-testid="stSidebar"] {{border-right: 1px solid {LINE};}}
+section[data-testid="stSidebar"] .label {{margin-top: 4px;}}
+.side-meta {{font-size: .74rem; color: {MUTED}; line-height: 1.7;}}
+.side-meta code {{font-size: .72rem; background: transparent; padding: 0; color: {INK};}}
+
+/* ---- footer */
+.footer {{border-top: 1px solid {INK}; margin-top: 70px; padding-top: 22px;}}
+.footer .cols {{display: flex; flex-wrap: wrap; gap: 18px 60px; font-size: .8rem; color: #3B3833;}}
+.footer .cols div span {{display: block; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase;
+                         color: {MUTED}; margin-bottom: 4px;}}
+.footer .big {{font-family: 'Manrope', sans-serif; font-weight: 500; text-transform: uppercase; color: {INK};
+               font-size: clamp(3rem, 11.5vw, 9.4rem); line-height: .9; letter-spacing: -.03em;
+               text-align: right; margin: 30px 0 8px 0; white-space: nowrap;}}
+.footer .fine {{font-size: .72rem; color: {MUTED}; padding-bottom: 20px;}}
 </style>
 """,
     unsafe_allow_html=True,
 )
+
+LANDSCAPE_SVG = f"""<svg class="landscape" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMid slice"
+ xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration: Tian Shan peaks above Charyn Canyon and the steppe">
+<rect width="1200" height="260" fill="#EEE7DB"/>
+<circle cx="930" cy="70" r="34" fill="#E4C9A8"/>
+<path d="M0 150 L90 98 L150 128 L250 54 L330 116 L410 80 L500 132 L590 62 L660 104 L760 46 L860 120 L950 84 L1040 126
+ L1120 70 L1200 110 L1200 260 L0 260Z" fill="#A9B0AE"/>
+<path d="M250 54 L272 70 L262 72 L250 66 L238 74 L230 68Z M590 62 L612 78 L600 80 L590 74 L578 82 L571 76Z
+ M760 46 L786 64 L772 66 L760 58 L748 68 L739 62Z M1120 70 L1140 84 L1130 86 L1120 80 L1110 87 L1103 82Z" fill="#FFFFFF"/>
+<path d="M0 176 L140 140 L300 160 L470 132 L640 156 L820 128 L1000 150 L1200 134 L1200 260 L0 260Z" fill="#7E8A8A"/>
+<path d="M0 214 L0 182 L70 182 L82 170 L180 170 L194 186 L300 186 L312 166 L430 166 L446 188 L540 188 L548 176 L640 176
+ L652 196 L760 196 L772 172 L900 172 L914 190 L1010 190 L1022 168 L1130 168 L1140 184 L1200 184 L1200 214Z" fill="{ACCENT}"/>
+<path d="M0 222 L0 204 L120 204 L132 194 L250 194 L262 208 L380 208 L392 198 L520 198 L534 212 L700 212 L712 200
+ L860 200 L874 214 L1000 214 L1012 202 L1200 202 L1200 222Z" fill="#8E3F22"/>
+<path d="M0 260 L0 226 C200 214 400 232 600 222 C800 212 1000 230 1200 220 L1200 260Z" fill="#D7BE88"/>
+<path d="M0 260 L0 242 C260 234 520 250 760 240 C940 233 1080 246 1200 238 L1200 260Z" fill="#C2A36A"/>
+<g fill="#F5F1EA" stroke="#141414" stroke-width="1.2">
+ <path d="M300 236 L300 226 Q312 214 324 226 L324 236Z"/>
+</g>
+<path d="M300 226 Q312 214 324 226" fill="none" stroke="#141414" stroke-width="1.2"/>
+<line x1="312" y1="216" x2="312" y2="212" stroke="#141414" stroke-width="1.2"/>
+</svg>"""
 
 
 @st.cache_resource
@@ -85,16 +203,20 @@ def get_pipeline(strategy: str) -> RagPipeline:
     return RagPipeline(strategy=strategy)
 
 
+def label(text: str) -> None:
+    st.markdown(f'<div class="label">{html.escape(text)}</div>', unsafe_allow_html=True)
+
+
 def source_card(hit, n=None, grade=None, dropped=False, text=True) -> str:
     m = hit.metadata
-    cls = "src drop" if dropped else ("src g2" if grade == 2 else "src")
-    badge = f'<span class="badge b{grade}">relevance {grade}/3</span>' if grade is not None else ""
-    num = f"[{n}] " if n else ""
+    cls = "src drop" if dropped else "src"
+    tag = f'<span class="tag r{grade}">relevance {grade}/3</span>' if grade is not None else ""
+    num = f"{n:02d} — " if n else ""
     body = html.escape(hit.text.split("\n", 1)[-1])
     excerpt = f'<div class="x">{body[:420]}{"…" if len(body) > 420 else ""}</div>' if text else ""
-    return (f'<div class="{cls}"><span class="t">{num}{html.escape(m["title"])}</span>{badge}'
-            f'<span class="badge bd">distance {hit.distance:.2f}</span>'
-            f'<div class="m">📍 {html.escape(m["region"])} · {m["category"]} · best season: {m["best_season"] or "any"}'
+    return (f'<div class="{cls}"><span class="t">{num}{html.escape(m["title"])}</span>{tag}'
+            f'<span class="tag d">distance {hit.distance:.2f}</span>'
+            f'<div class="m">{html.escape(m["region"])} · {m["category"]} · best season: {m["best_season"] or "any"}'
             f'</div>{excerpt}</div>')
 
 
@@ -103,86 +225,103 @@ def explain_error(exc: Exception) -> str:
     msg = str(exc)
     low = msg.lower()
     if "429" in msg or "quota" in low or "rate" in low or "resource_exhausted" in low:
-        return "⏳ The LLM provider is rate-limiting requests. Wait ~30 seconds and ask again."
+        return "The LLM provider is rate-limiting requests. Wait ~30 seconds and ask again."
     if "401" in msg or "403" in msg or "api key" in low or "api_key" in low or "permission" in low:
-        return "🔑 The API key was rejected. Check the API key (`OPENAI_API_KEY` / `DIAL_API_KEY`) in `.env` and restart the app."
+        return ("The API key was rejected. Check the API key (`OPENAI_API_KEY` / `DIAL_API_KEY`) in `.env` "
+                "and restart the app.")
     if "connect" in low or "timed out" in low or "timeout" in low or "name resolution" in low:
-        return "🌐 Could not reach a service (ChromaDB or the LLM API). Check that ChromaDB is running and you are online."
-    return f"⚠️ Something went wrong: {msg[:300]}"
+        return "Could not reach a service (ChromaDB or the LLM API). Check that ChromaDB is running and you are online."
+    return f"Something went wrong: {msg[:300]}"
+
+
+def render_dropped(candidates, hits, grades, heading="Filtered out by the re-ranker"):
+    kept = {h.metadata["source_id"] for h in hits}
+    dropped = [c for c in candidates if c.metadata["source_id"] not in kept]
+    if dropped:
+        st.markdown(f'<div class="dropped-h">{heading} · {len(dropped)}</div>', unsafe_allow_html=True)
+        for c in dropped:
+            st.markdown(source_card(c, grade=grades.get(c.metadata["source_id"], 0), dropped=True, text=False),
+                        unsafe_allow_html=True)
 
 
 def render_sources(hits, grades, candidates, expanded=False, key=""):
-    with st.expander(f"📚 Sources used ({len(hits)})", expanded=expanded):
+    with st.expander(f"Sources used · {len(hits)}", expanded=expanded, icon=":material/menu_book:"):
         if not hits:
             st.markdown('<div class="empty">No relevant documents in the knowledge base — '
                         'the assistant answers honestly instead of guessing.</div>', unsafe_allow_html=True)
         for n, h in enumerate(hits, 1):
             st.markdown(source_card(h, n, grades.get(h.metadata["source_id"])), unsafe_allow_html=True)
-        kept = {h.metadata["source_id"] for h in hits}
-        dropped = [c for c in candidates if c.metadata["source_id"] not in kept]
-        if dropped:
-            st.caption(f"🧹 Filtered out by the re-ranker as irrelevant: {len(dropped)}")
-            for c in dropped:
-                st.markdown(source_card(c, grade=grades.get(c.metadata["source_id"], 0), dropped=True, text=False),
-                            unsafe_allow_html=True)
+        render_dropped(candidates, hits, grades, "Filtered out by the re-ranker as irrelevant")
 
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("### ⚙️ Retrieval")
+    label("Retrieval")
     mode = st.radio("Mode", list(MODES), format_func=MODES.get,
                     index=list(MODES).index(settings.retrieval_strategy), label_visibility="collapsed")
     top_k = st.slider("Max documents in context (top-k)", 1, 8, settings.top_k)
-    with st.expander("🎛️ Metadata filters"):
+    with st.expander("Metadata filters", icon=":material/tune:"):
         region = st.selectbox("Region", ["Any"] + REGIONS)
         category = st.selectbox("Category", ["Any"] + CATEGORIES)
         season = st.selectbox("Season", ["Any"] + SEASONS)
     show_prompt = st.checkbox("Show the prompt sent to the LLM")
     st.divider()
-    st.caption(f"🤖 LLM: `{settings.chat_model}`")
-    st.caption(f"🧬 Embeddings: `{settings.embedding_model}`")
-    st.caption(f"🗄️ ChromaDB @ {settings.chroma_host}:{settings.chroma_port}")
-    if st.button("🗑️ Clear chat", use_container_width=True):
+    label("System")
+    st.markdown(
+        f'<div class="side-meta">LLM&nbsp;&nbsp;<code>{html.escape(settings.chat_model)}</code><br>'
+        f'Embeddings&nbsp;&nbsp;<code>{html.escape(settings.embedding_model)}</code><br>'
+        f'ChromaDB&nbsp;&nbsp;<code>{settings.chroma_host}:{settings.chroma_port}</code></div>',
+        unsafe_allow_html=True)
+    st.write("")
+    if st.button("Clear chat", icon=":material/delete:", use_container_width=True):
         st.session_state.messages = []
 
 where = build_where(None if region == "Any" else region, None if category == "Any" else category,
                     None if season == "Any" else season)
+
+st.markdown('<div class="topbar"><span class="wordmark">STEPPE GUIDE</span>'
+            '<span class="meta">Advanced RAG · Module 4</span></div>', unsafe_allow_html=True)
 
 try:
     pipeline = get_pipeline(mode)
     n_vectors = pipeline.store.count()
 except Exception as exc:  # DB down or key missing -> tell the user exactly how to fix it
     st.markdown(
-        f"""<div class="diag"><b>🔌 The assistant can't start yet.</b><br>
+        f"""<div class="diag"><h3>The assistant can't start yet</h3>
 {html.escape(explain_error(exc))}<br><br>
-Most often ChromaDB is not running. Start it in a separate terminal, then reload this page:<br>
+Most often ChromaDB is not running. Start it in a separate terminal, then press Retry:<br>
 <code>./scripts/start_db.sh</code><br>
-<span style="color:#6B7680;font-size:.85rem">Expected at {settings.chroma_host}:{settings.chroma_port}</span></div>""",
+<span style="color:{MUTED};font-size:.8rem">Expected at {settings.chroma_host}:{settings.chroma_port}</span></div>""",
         unsafe_allow_html=True)
-    if st.button("🔄 Retry"):
+    if st.button("Retry", icon=":material/refresh:", type="primary"):
         st.cache_resource.clear()
         st.rerun()
     st.stop()
 
 if n_vectors == 0:
     st.warning("The knowledge base is empty. Load the documents once with `python -m src.ingest --reset`, "
-               "then reload the page.", icon="🗂️")
+               "then reload the page.", icon=":material/inventory_2:")
     st.stop()
 
 active_filters = [v for v in (region, category, season) if v != "Any"]
 
-filters_chip = (f'<span class="chip warn">🎛️ filter: {html.escape(" · ".join(active_filters))}</span>'
-                if active_filters else "")
+filter_fact = (f'<span>Filter</span><span class="on">{html.escape(" · ".join(active_filters))}</span>'
+               if active_filters else "")
 st.markdown(
-    f"""<div class="hero"><h1>🏔️ Steppe Guide</h1>
-<p>Travel assistant for Kazakhstan that answers only from its curated knowledge base — now with
-two-stage retrieval and LLM re-ranking.</p>
-<div class="chips"><span class="chip">{MODES[mode]}</span><span class="chip">🗂️ {n_vectors} chunks · 31 places</span>
-<span class="chip">🌐 EN · RU · KZ</span><span class="chip">📎 answers cite sources</span>{filters_chip}</div></div>""",
+    f"""<h1 class="display">Kazakhstan, answered<span class="l2">from the source</span></h1>
+<div class="hero-row">
+<p>A travel assistant that answers only from its curated knowledge base and cites every source —
+now with two-stage retrieval and LLM re-ranking, so only the documents that matter reach the model.</p>
+<div class="facts"><span>Mode</span><span class="{'on' if mode == 'llm_rerank' else ''}">{SHORT[mode]}</span>
+<span>Knowledge base</span><span>{n_vectors} chunks · 31 places</span>
+<span>Languages</span><span>EN · RU · KZ</span>{filter_fact}</div>
+</div>
+{LANDSCAPE_SVG}
+<div class="figcap">Tian Shan · Charyn Canyon · the steppe</div>""",
     unsafe_allow_html=True,
 )
 
-tab_chat, tab_compare, tab_eval = st.tabs(["💬 Chat", "⚖️ Baseline vs Advanced", "📊 Evaluation"])
+tab_chat, tab_compare, tab_eval = st.tabs(["Chat", "Baseline vs Advanced", "Evaluation"])
 
 # ---------------------------------------------------------------- chat
 with tab_chat:
@@ -199,28 +338,29 @@ with tab_chat:
 
     with chat_area:
         if not st.session_state.messages and not question:
-            with st.expander("🧭 How the Advanced mode works", expanded=False):
-                st.markdown(
-                    """<div class="flow">
-<div class="step"><b>1 · Wide search</b>Vector search pulls up to 8 candidate places so nothing relevant is missed.</div>
-<div class="step new"><b>2 · LLM re-ranking ✨</b>The LLM grades every candidate 0–3 for <i>this</i> question, in any language.</div>
-<div class="step new"><b>3 · Keep only relevant</b>Grades below 2 are dropped; empty context → honest “no information”.</div>
-<div class="step"><b>4 · Grounded answer</b>The LLM answers from the kept documents and cites them as [1], [2].</div>
+            label("How the advanced mode works")
+            st.markdown(
+                """<div class="flow">
+<div class="step"><span class="n">01</span><b>Wide search</b>Vector search pulls up to 8 candidate places so nothing relevant is missed.</div>
+<div class="step new"><span class="n">02</span><b>LLM re-ranking</b>The LLM grades every candidate 0–3 for <i>this</i> question, in any language.</div>
+<div class="step new"><span class="n">03</span><b>Keep only relevant</b>Grades below 2 are dropped; an empty context means an honest “no information”.</div>
+<div class="step"><span class="n">04</span><b>Grounded answer</b>The LLM answers from the kept documents and cites them as [1], [2].</div>
 </div>""", unsafe_allow_html=True)
-                st.caption("Switch to Baseline in the sidebar to see the Module 3 behaviour, or open the "
-                           "⚖️ tab to compare both on one question.")
-            st.markdown("**Try one of these:**")
-            for row in (EXAMPLES[:2], EXAMPLES[2:]):
-                for col, (icon, example) in zip(st.columns(2), row):
-                    if col.button(f"{icon} {example}", use_container_width=True):
+            st.caption("Switch to Baseline in the sidebar to see the Module 3 behaviour, or open "
+                       "Baseline vs Advanced to compare both on one question.")
+            st.write("")
+            label("Try one of these")
+            for r, row in enumerate((EXAMPLES[:2], EXAMPLES[2:])):
+                for c, (col, (kind, example)) in enumerate(zip(st.columns(2), row)):
+                    if col.button(f"**{kind}** · {example}", key=f"ex{r * 2 + c}", use_container_width=True):
                         st.session_state.pending = example
                         st.rerun()
 
     with chat_area:
         for i, msg in enumerate(st.session_state.messages):
-            with st.chat_message(msg["role"], avatar="🧑" if msg["role"] == "user" else "🏔️"):
+            with st.chat_message(msg["role"], avatar=USER_AVATAR if msg["role"] == "user" else BOT_AVATAR):
                 if msg.get("error"):
-                    st.error(msg["content"])
+                    st.error(msg["content"], icon=":material/error:")
                     continue
                 st.markdown(msg["content"])
                 if msg.get("result"):
@@ -232,42 +372,42 @@ with tab_chat:
             question = question.strip()
             history = [{"role": m["role"], "content": m["content"]}
                        for m in st.session_state.messages if not (m.get("error") or m.get("failed"))]
-            with st.chat_message("user", avatar="🧑"):
+            with st.chat_message("user", avatar=USER_AVATAR):
                 st.markdown(question)
-            with st.chat_message("assistant", avatar="🏔️"):
+            with st.chat_message("assistant", avatar=BOT_AVATAR):
                 started = time.time()
                 result, error = None, None
                 with st.status("Searching the knowledge base…", expanded=False) as status:
                     try:
-                        st.write("🔎 Vector search" + (" (wide pool of candidates)" if mode == "llm_rerank" else ""))
+                        st.write("Vector search" + (" — wide pool of candidates" if mode == "llm_rerank" else ""))
                         hits = pipeline.retrieve(question, top_k=top_k, where=where)
                         if mode == "llm_rerank":
                             n_cand = len(getattr(pipeline.retriever, "last_candidates", []))
-                            st.write(f"🧠 LLM re-ranking: kept **{len(hits)}** of {n_cand} candidates")
+                            st.write(f"LLM re-ranking — kept **{len(hits)}** of {n_cand} candidates")
                         else:
-                            st.write(f"📄 {len(hits)} documents passed the distance cut-off")
-                        st.write("✍️ Writing the answer…")
+                            st.write(f"{len(hits)} documents passed the distance cut-off")
+                        st.write("Writing the answer…")
                         result = pipeline.answer(question, history=history, top_k=top_k, where=where, hits=hits)
                         result.seconds = time.time() - started
-                        status.update(label=f"Done in {result.seconds:.1f}s · " + (f"{len(hits)} source{'s' if len(hits) != 1 else ''}"
-                                                                          if hits else "no relevant sources"),
-                                      state="complete")
+                        status.update(label=f"Done in {result.seconds:.1f}s · " +
+                                      (f"{len(hits)} source{'s' if len(hits) != 1 else ''}"
+                                       if hits else "no relevant sources"), state="complete")
                     except Exception as exc:
                         error = explain_error(exc)
                         status.update(label="Failed", state="error")
                 if error:
-                    st.error(error)
+                    st.error(error, icon=":material/error:")
                     st.session_state.messages += [{"role": "user", "content": question, "failed": True},
                                                   {"role": "assistant", "content": error, "error": True}]
                 else:
                     if not result.hits and active_filters:
                         st.info("Nothing matched the active metadata filters — try clearing them in the sidebar.",
-                                icon="🎛️")
+                                icon=":material/tune:")
                     st.markdown(result.answer)
                     st.caption(f"{MODES[result.strategy]} · {result.seconds:.1f}s")
                     render_sources(result.hits, result.grades, result.candidates, expanded=True)
                     if show_prompt:
-                        with st.expander("🧾 Prompt"):
+                        with st.expander("Prompt", icon=":material/code:"):
                             st.json(result.prompt)
                     st.session_state.messages += [
                         {"role": "user", "content": question},
@@ -276,15 +416,16 @@ with tab_chat:
 
 # ---------------------------------------------------------------- side-by-side comparison
 with tab_compare:
-    st.markdown("Run the **same question** through both retrieval pipelines and see which documents "
-                "each one puts into the LLM context.")
+    label("Side by side")
+    st.markdown('<div class="lede">Run the <b>same question</b> through both retrieval pipelines and see which '
+                'documents each one puts into the LLM context.</div>', unsafe_allow_html=True)
     picked = st.selectbox("Example", ["—"] + COMPARE_EXAMPLES, label_visibility="collapsed")
     cq = st.text_input("Question", value="" if picked == "—" else picked,
                        placeholder="Type a question or pick an example above")
     with_answers = st.checkbox("Also generate both answers with the LLM", value=False)
-    if st.button("⚖️ Compare", type="primary"):
+    if st.button("Compare", type="primary", icon=":material/arrow_forward:"):
         if not cq.strip():
-            st.warning("Type a question or pick an example first.", icon="✍️")
+            st.warning("Type a question or pick an example first.", icon=":material/edit:")
         else:
             out = {}
             try:
@@ -300,7 +441,7 @@ with tab_compare:
                             out[name] = (hits, dict(getattr(p.retriever, "last_grades", {})),
                                          list(getattr(p.retriever, "last_candidates", [])), None, time.time() - t0)
             except Exception as exc:
-                st.error(explain_error(exc))
+                st.error(explain_error(exc), icon=":material/error:")
             if len(out) == 2:
                 nb, na = len(out["baseline"][0]), len(out["llm_rerank"][0])
                 base_ids = [h.metadata["source_id"] for h in out["baseline"][0]]
@@ -322,14 +463,17 @@ with tab_compare:
                                " — the LLM gets a cleaner context, ordered by relevance.")
                 else:
                     verdict = "Both pipelines agree on the documents here; re-ranking confirms the baseline result."
-                st.markdown(f'<div class="verdict">💡 {verdict}</div>', unsafe_allow_html=True)
-                left, right = st.columns(2)
+                st.markdown(f'<div class="verdict"><span class="k">What changed</span>{verdict}</div>',
+                            unsafe_allow_html=True)
+                left, right = st.columns(2, gap="large")
                 for col, name in ((left, "baseline"), (right, "llm_rerank")):
                     hits, grades, cands, answer, secs = out[name]
                     with col:
-                        st.markdown("#### " + ("Baseline" if name == "baseline" else "✨ Advanced"))
-                        st.caption("Module 3 · vector search" if name == "baseline"
-                                   else "Module 4 · LLM re-ranking")
+                        adv = name == "llm_rerank"
+                        st.markdown(f'<div class="col-h{" adv" if adv else ""}">{"Advanced" if adv else "Baseline"}'
+                                    f'</div><div class="col-sub">'
+                                    f'{"Module 4 · LLM re-ranking" if adv else "Module 3 · vector search"}</div>',
+                                    unsafe_allow_html=True)
                         st.metric("Documents in context", len(hits), help=f"retrieval{' + answer' if answer else ''}: "
                                                                           f"{secs:.1f}s")
                         if answer:
@@ -340,13 +484,7 @@ with tab_compare:
                         for n, h in enumerate(hits, 1):
                             st.markdown(source_card(h, n, grades.get(h.metadata["source_id"]), text=False),
                                         unsafe_allow_html=True)
-                        kept = {h.metadata["source_id"] for h in hits}
-                        dropped = [c for c in cands if c.metadata["source_id"] not in kept]
-                        if dropped:
-                            st.caption(f"🧹 Filtered out by the re-ranker: {len(dropped)}")
-                        for c in dropped:
-                            st.markdown(source_card(c, grade=grades.get(c.metadata["source_id"], 0), dropped=True,
-                                                    text=False), unsafe_allow_html=True)
+                        render_dropped(cands, hits, grades)
 
 # ---------------------------------------------------------------- evaluation dashboard
 with tab_eval:
@@ -362,15 +500,16 @@ with tab_eval:
     if not base or not adv:
         st.info("Run `python -m eval.run_eval --strategy baseline` and `--strategy llm_rerank` first.")
     else:
+        label("Measured on 68 labelled questions")
         k = st.select_slider("Context size (top_k)", options=list(base["runs"]), value="4")
         b, a = base["runs"][k]["rows"], adv["runs"][k]["rows"]
         c1, c2, c3, c4 = st.columns(4)
-        for col, label, key, scope in ((c1, "🎯 Context Precision", "precision", True),
-                                       (c2, "🚫 Out-of-scope rejection", "rejected", False),
-                                       (c3, "📥 Context Recall", "recall", True),
-                                       (c4, "🧩 Complete context", "complete", True)):
+        for col, title, key, scope in ((c1, "Context Precision", "precision", True),
+                                       (c2, "Out-of-scope rejection", "rejected", False),
+                                       (c3, "Context Recall", "recall", True),
+                                       (c4, "Complete context", "complete", True)):
             bv, av = mean_of(b, key, scope), mean_of(a, key, scope)
-            col.metric(label, f"{av:.2f}", f"{(av / bv - 1) * 100:+.0f}% vs {bv:.2f}" if bv else "")
+            col.metric(title, f"{av:.2f}", f"{(av / bv - 1) * 100:+.0f}% vs {bv:.2f}" if bv else "")
         # acceptance check: relative gain of the primary metric with a paired-bootstrap 95% CI
         a_by_id = {r["id"]: r for r in a}
         pairs = [(r["scores"]["precision"], a_by_id[r["id"]]["scores"]["precision"])
@@ -381,9 +520,10 @@ with tab_eval:
             gain = pa / pb - 1 if pb else 0.0
             ok = lo >= 0.30
             st.markdown(
-                f'<div class="verdict" style="{"" if ok else "background:#FFF8EC;border-color:#E9C46A;color:#7A5B12"}">'
-                f'{"✅" if ok else "ℹ️"} <b>Acceptance criterion (≥ +30%)</b> · Context Precision at top_k={k}: '
-                f'<b>{gain:+.1%}</b>, 95% CI of the gain <b>{lo:+.1%} … {hi:+.1%}</b> (paired bootstrap)'
+                f'<div class="verdict{"" if ok else " warn"}"><span class="k">'
+                f'{"Acceptance criterion met · ≥ +30%" if ok else "Acceptance criterion · ≥ +30%"}</span>'
+                f'Context Precision at top_k={k}: <b>{gain:+.1%}</b>, 95% CI of the gain '
+                f'<b>{lo:+.1%} … {hi:+.1%}</b> (paired bootstrap)'
                 + (" — even the lower bound clears the threshold." if ok else
                    " — the lower bound is below 30% at this context size; top_k=4 is the operating point.")
                 + ' Run-to-run fluctuation of the re-ranker (top_k=4, 3 runs): ±0.002.</div>', unsafe_allow_html=True)
@@ -393,24 +533,29 @@ with tab_eval:
         groups = [("lang", "en", "English"), ("lang", "ru", "Russian"), ("lang", "kk", "Kazakh"),
                   ("type", "simple", "Simple"), ("type", "paraphrase", "Paraphrased"), ("type", "multi", "Multi-source")]
         long = pd.DataFrame(
-            [{"Condition": label, "System": sys_name, "Precision": mean_of([r for r in rows if r[f] == v], "precision")}
-             for f, v, label in groups
+            [{"Condition": lab, "System": sys_name, "Precision": mean_of([r for r in rows if r[f] == v], "precision")}
+             for f, v, lab in groups
              for sys_name, rows in (("Baseline (Module 3)", b), ("Advanced (Module 4)", a))])
-        st.markdown("##### Context Precision by condition")
+        st.write("")
+        label("Context Precision by condition")
         chart = (
             alt.Chart(long)
-            .mark_bar(cornerRadiusEnd=4, height=14)
+            .mark_bar(height=13)
             .encode(
                 y=alt.Y("Condition:N", sort=[g[2] for g in groups], title=None),
                 yOffset=alt.YOffset("System:N", sort=["Baseline (Module 3)", "Advanced (Module 4)"]),
                 x=alt.X("Precision:Q", scale=alt.Scale(domain=[0, 1]), title="Context Precision"),
                 color=alt.Color("System:N", sort=["Baseline (Module 3)", "Advanced (Module 4)"],
                                 scale=alt.Scale(domain=["Baseline (Module 3)", "Advanced (Module 4)"],
-                                                range=["#C9C2B6", "#0E7C86"]),
-                                legend=alt.Legend(orient="top", title=None)),
+                                                range=["#CFC8BC", ACCENT]),
+                                legend=alt.Legend(orient="top", title=None, symbolType="square")),
                 tooltip=["Condition", "System", alt.Tooltip("Precision:Q", format=".2f")],
             )
             .properties(height=340)
+            .configure_axis(labelFont="Inter", titleFont="Inter", labelColor=MUTED, titleColor=MUTED,
+                            gridColor="#EEEAE3", domainColor=LINE, tickColor=LINE, labelFontSize=12)
+            .configure_legend(labelFont="Inter", labelColor=INK, labelFontSize=12)
+            .configure_view(stroke=None)
         )
         st.altair_chart(chart, use_container_width=True)
 
@@ -420,18 +565,32 @@ with tab_eval:
              "Baseline recall": [mean_of(base["runs"][x]["rows"], "recall") for x in base["runs"]],
              "Advanced recall": [mean_of(adv["runs"][x]["rows"], "recall") for x in base["runs"]]},
             index=[f"top_k={x}" for x in base["runs"]])
-        st.markdown("##### Precision and recall across context sizes")
+        label("Precision and recall across context sizes")
         st.dataframe(trend.style.format("{:.3f}"), use_container_width=True)
 
         extra_l, extra_r = st.columns(2)
         for col, name in ((extra_l, "stability"), (extra_r, "answers")):
             f = RESULTS / f"{name}.md"
             if f.exists():
-                with col.expander("🔁 Run-to-run stability of the re-ranker" if name == "stability"
-                                  else "🧪 End-to-end answer quality (LLM-as-judge)"):
+                with col.expander("Run-to-run stability of the re-ranker" if name == "stability"
+                                  else "End-to-end answer quality (LLM-as-judge)",
+                                  icon=":material/autorenew:" if name == "stability" else ":material/fact_check:"):
                     st.markdown(f.read_text(encoding="utf-8").split("\n", 1)[1])
 
         report = PROJECT_ROOT / "REPORT.md"
         if report.exists():
-            with st.expander("📄 Full report (REPORT.md)"):
+            with st.expander("Full report (REPORT.md)", icon=":material/description:"):
                 st.markdown(report.read_text(encoding="utf-8"))
+
+# ---------------------------------------------------------------- footer
+st.markdown(
+    f"""<div class="footer"><div class="cols">
+<div><span>Knowledge base</span>31 places · {n_vectors} chunks · EN / RU / KZ questions</div>
+<div><span>Retrieval</span>ChromaDB (HNSW, cosine) + LLM re-ranking</div>
+<div><span>Models</span>{html.escape(settings.chat_model)} · {html.escape(settings.embedding_model)}</div>
+<div><span>Course</span>EPAM · GenAI for Software Development · Module 4</div>
+</div>
+<div class="big">Steppe Guide</div>
+<div class="fine">Answers come only from the curated knowledge base · Dariya Moldash</div></div>""",
+    unsafe_allow_html=True,
+)
