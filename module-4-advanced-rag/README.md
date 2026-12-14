@@ -2,9 +2,9 @@
 
 ## 🎥 Demo video
 
-### ▶️ [**WATCH THE DEMO VIDEO**](VIDEO_LINK)
+### ▶️ [**WATCH THE DEMO VIDEO**](https://drive.google.com/file/d/15cb_UGXS9-XJ4TJmgv66W38KEK98Dg_Z/view?usp=sharing)
 
-> **Video link:** VIDEO_LINK
+> **Video link:** https://drive.google.com/file/d/15cb_UGXS9-XJ4TJmgv66W38KEK98Dg_Z/view?usp=sharing
 
 ## 📄 Report
 
